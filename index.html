@@ -12,52 +12,19 @@
         html, body { width: 100%; min-height: 100vh; background-color: #050505; color: #ffffff; font-family: 'Courier New', Courier, monospace; overflow-x: hidden; }
         body { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 28px 20px; position: relative; }
 
-
         .top-marquee-bar {
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 36px;
-            z-index: 60;
-            pointer-events: none;
-            overflow: hidden;
-            display: flex;
-            align-items: center;
-            background: transparent;
-            border: none;
-            box-shadow: none;
+            position: fixed; top: 0; left: 0; right: 0; height: 36px; z-index: 60;
+            pointer-events: none; overflow: hidden; display: flex; align-items: center;
+            background: transparent; border: none; box-shadow: none;
         }
         .top-marquee-track {
-            display: inline-flex;
-            align-items: center;
-            white-space: nowrap;
-            will-change: transform;
-            color: #ffffff;
-            font-family: 'Courier New', Courier, monospace;
-            font-size: clamp(0.68rem, 1.35vw, 0.9rem);
-            font-weight: 700;
-            letter-spacing: 0.14em;
-            text-transform: uppercase;
-            text-shadow: 0 1px 10px rgba(0, 0, 0, 0.95);
-            background: transparent;
-            border: none;
+            display: inline-flex; align-items: center; white-space: nowrap; will-change: transform;
+            color: #ffffff; font-family: 'Courier New', Courier, monospace;
+            font-size: clamp(0.68rem, 1.35vw, 0.9rem); font-weight: 700; letter-spacing: 0.14em;
+            text-transform: uppercase; text-shadow: 0 1px 10px rgba(0, 0, 0, 0.95);
         }
-        .top-marquee-row {
-            display: inline-flex;
-            align-items: center;
-            white-space: nowrap;
-            flex-shrink: 0;
-        }
-        .top-marquee-sep {
-            margin: 0 28px;
-            color: #e5b812;
-            opacity: 0.9;
-        }
-        @keyframes marqueeScroll {
-            0% { transform: translateX(100vw); }
-            100% { transform: translateX(-100%); }
-        }
+        .top-marquee-row { display: inline-flex; align-items: center; white-space: nowrap; flex-shrink: 0; }
+        .top-marquee-sep { margin: 0 28px; color: #e5b812; opacity: 0.9; }
         @keyframes marqueeScrollFull {
             0% { transform: translateX(0); }
             100% { transform: translateX(calc(-1 * var(--marquee-dist, 1200px))); }
@@ -73,23 +40,65 @@
 
         .stage-wrapper { width: 100%; max-width: 1040px; display: flex; align-items: center; justify-content: center; gap: 54px; position: relative; z-index: 2; }
         .left-column { display: flex; flex-direction: column; align-items: center; width: 310px; flex-shrink: 0; }
-        .walkman-stage { position: relative; width: 310px; height: 452px; display: flex; align-items: center; justify-content: center; user-select: none; }
-        .headphone-band { position: absolute; top: 8px; width: 290px; height: 360px; border: 4px solid #8c9298; border-bottom: none; border-radius: 155px 155px 40px 40px; box-shadow: 0 -2px 8px rgba(0,0,0,0.85), inset 0 2px 3px rgba(255,255,255,0.35); z-index: 1; }
-        .jack-cable { position: absolute; top: 28px; left: 102px; width: 100px; height: 75px; border: 5px solid #141414; border-bottom: none; border-radius: 60px 60px 0 0; z-index: 2; box-shadow: 0 4px 8px rgba(0,0,0,0.85); }
-        .jack-plug { position: absolute; top: 82px; left: 198px; width: 13px; height: 28px; background: linear-gradient(90deg, #0d0d0d, #262626, #0d0d0d); border-radius: 2px 2px 0 0; z-index: 3; }
-        .earpad { position: absolute; bottom: 42px; width: 56px; height: 90px; border-radius: 30px; background: radial-gradient(circle at 35% 35%, #3d4146 0%, #1d2024 70%, #101214 100%); box-shadow: 0 12px 24px rgba(0,0,0,0.95), inset 0 2px 6px rgba(255,255,255,0.1); z-index: 4; }
+        .walkman-stage { position: relative; width: 310px; height: 452px; display: flex; align-items: center; justify-content: center; user-select: none; filter: drop-shadow(0 28px 34px rgba(0,0,0,0.88)); }
+
+        /* Rilievi potenziati su archetto, cavi e padiglioni */
+        .headphone-band {
+            position: absolute; top: 8px; width: 290px; height: 360px;
+            border: 5px solid #8c9298; border-bottom: none; border-radius: 155px 155px 40px 40px;
+            box-shadow: 0 -3px 10px rgba(0,0,0,0.9), inset 0 3px 4px rgba(255,255,255,0.45), inset 0 -2px 4px rgba(0,0,0,0.7);
+            z-index: 1;
+        }
+        .jack-cable {
+            position: absolute; top: 28px; left: 102px; width: 100px; height: 75px;
+            border: 5px solid #141414; border-bottom: none; border-radius: 60px 60px 0 0; z-index: 2;
+            box-shadow: 0 5px 10px rgba(0,0,0,0.9), inset 0 1px 1px rgba(255,255,255,0.18);
+        }
+        .jack-plug {
+            position: absolute; top: 82px; left: 198px; width: 13px; height: 28px;
+            background: linear-gradient(90deg, #0d0d0d 0%, #3a3e44 35%, #262626 60%, #0d0d0d 100%);
+            border-radius: 2px 2px 0 0; z-index: 3;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.9), inset 0 1px 0 rgba(255,255,255,0.28);
+        }
+        .earpad {
+            position: absolute; bottom: 42px; width: 56px; height: 90px; border-radius: 30px;
+            background: radial-gradient(circle at 30% 28%, #4d5258 0%, #2a2e33 42%, #1d2024 72%, #0c0e10 100%);
+            box-shadow:
+                0 16px 28px rgba(0,0,0,0.98),
+                inset 0 3px 8px rgba(255,255,255,0.22),
+                inset -4px -6px 12px rgba(0,0,0,0.85),
+                0 0 0 1px rgba(125,131,138,0.22);
+            z-index: 4;
+        }
         .earpad.left { left: 4px; transform: rotate(-14deg); }
         .earpad.right { right: 4px; transform: rotate(14deg); }
+
         .side-buttons { position: absolute; left: 42px; top: 124px; display: flex; flex-direction: column; gap: 10px; z-index: 3; }
-        .side-btn { width: 12px; height: 36px; background: linear-gradient(90deg, #63686e, #9ca2a8); border-radius: 3px 0 0 3px; border: 1px solid #2b2e33; box-shadow: -2px 2px 5px rgba(0,0,0,0.85); }
+        .side-btn {
+            width: 12px; height: 36px;
+            background: linear-gradient(90deg, #4f545a 0%, #9ca2a8 45%, #c2c7cc 70%, #63686e 100%);
+            border-radius: 3px 0 0 3px; border: 1px solid #2b2e33;
+            box-shadow: -3px 3px 7px rgba(0,0,0,0.9), inset 0 1px 1px rgba(255,255,255,0.55), inset 0 -1px 2px rgba(0,0,0,0.7);
+        }
         .side-btn.small { height: 20px; }
 
+        /* Corpo Walkman con bevel e profondità 3D */
         .walkman-body {
             position: relative; width: 200px; height: 345px; margin-top: 44px;
-            background: linear-gradient(135deg, #4b5056 0%, #34383d 45%, #23262a 100%);
-            border-radius: 6px; border-top: 2px solid #7d838a; border-left: 2px solid #63686e;
-            border-right: 2px solid #1b1e21; border-bottom: 4px solid #101214;
-            box-shadow: 0 22px 45px rgba(0,0,0,0.96), inset 0 0 22px rgba(0,0,0,0.55);
+            background:
+                linear-gradient(155deg, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0.0) 32%, rgba(0,0,0,0.18) 100%),
+                linear-gradient(135deg, #4b5056 0%, #34383d 45%, #23262a 100%);
+            border-radius: 7px;
+            border-top: 2.5px solid #969ca3;
+            border-left: 2.5px solid #757b82;
+            border-right: 3px solid #15181b;
+            border-bottom: 5px solid #0b0d0f;
+            box-shadow:
+                0 28px 55px rgba(0,0,0,0.98),
+                0 8px 18px rgba(0,0,0,0.85),
+                inset 2px 2px 5px rgba(255,255,255,0.22),
+                inset -3px -4px 10px rgba(0,0,0,0.68),
+                inset 0 0 24px rgba(0,0,0,0.55);
             z-index: 5; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between;
         }
         .walkman-body::before {
@@ -98,40 +107,74 @@
             opacity: 0.42; mix-blend-mode: overlay; pointer-events: none; z-index: 0;
         }
         .walkman-body::after {
-            content: "";
-            position: absolute;
-            inset: 0;
-            background: rgba(0, 0, 0, 0.10);
-            pointer-events: none;
-            z-index: 0;
+            content: ""; position: absolute; inset: 0;
+            background: linear-gradient(125deg, rgba(255,255,255,0.09) 0%, transparent 42%, rgba(0,0,0,0.22) 100%);
+            pointer-events: none; z-index: 0;
         }
         .walkman-body > * { position: relative; z-index: 1; }
+
         .wm-top { padding: 10px 12px 4px; display: flex; justify-content: space-between; align-items: center; }
-        .wm-led-wrap { display: flex; align-items: center; gap: 4px; font-size: 0.42rem; letter-spacing: 0.8px; color: #c2c7cc; font-weight: bold; }
-        .wm-led { width: 7px; height: 7px; border-radius: 50%; background: #2b1111; border: 1px solid #181818; transition: all 0.25s ease; }
-        .walkman-stage.is-playing .wm-led { background: #ff3b1f; box-shadow: 0 0 8px #ff3b1f, 0 0 14px #ff6a00; }
-        .wm-brand-txt { font-size: 0.5rem; font-weight: 900; letter-spacing: 1px; color: #e4e8ec; }
-        .wm-tape-window { position: relative; width: 126px; height: 192px; margin: 0 auto; background: #090a0c; border: 3px solid #1e2124; border-radius: 5px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
-        .mini-cassette { position: relative; width: 112px; height: 176px; background: linear-gradient(90deg, #1b1d20 0%, #141618 100%); border: 1px solid #3f4348; border-radius: 4px; display: flex; align-items: center; justify-content: center; }
-        .mini-label { position: relative; width: 84px; height: 146px; background: #ece7dc; border-radius: 3px; display: flex; align-items: center; padding: 8px 4px 8px 6px; overflow: hidden; }
+        .wm-led-wrap { display: flex; align-items: center; gap: 4px; font-size: 0.42rem; letter-spacing: 0.8px; color: #c2c7cc; font-weight: bold; text-shadow: 0 1px 2px rgba(0,0,0,0.9); }
+        .wm-led {
+            width: 7px; height: 7px; border-radius: 50%; background: #2b1111; border: 1px solid #101010;
+            box-shadow: inset 0 1px 2px rgba(0,0,0,0.9), 0 1px 1px rgba(255,255,255,0.18);
+            transition: all 0.25s ease;
+        }
+        .walkman-stage.is-playing .wm-led { background: #ff3b1f; box-shadow: 0 0 8px #ff3b1f, 0 0 16px #ff6a00, inset 0 1px 1px rgba(255,255,255,0.7); }
+        .wm-brand-txt { font-size: 0.5rem; font-weight: 900; letter-spacing: 1px; color: #e4e8ec; text-shadow: 0 1px 2px rgba(0,0,0,0.95); }
+
+        .wm-tape-window {
+            position: relative; width: 126px; height: 192px; margin: 0 auto; background: #090a0c;
+            border: 3px solid #1a1d20; border-radius: 5px; display: flex; align-items: center; justify-content: center; overflow: hidden;
+            box-shadow: inset 0 6px 16px rgba(0,0,0,0.95), 0 2px 1px rgba(255,255,255,0.18), 0 -1px 2px rgba(0,0,0,0.9);
+        }
+        .wm-tape-window::after {
+            content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 4;
+            background: linear-gradient(135deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0.03) 34%, transparent 55%, rgba(255,255,255,0.05) 100%);
+        }
+        .mini-cassette {
+            position: relative; width: 112px; height: 176px;
+            background: linear-gradient(90deg, #1f2226 0%, #141618 50%, #111315 100%);
+            border: 1px solid #484d54; border-radius: 4px; display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.9), inset 0 1px 1px rgba(255,255,255,0.18);
+        }
+        .mini-label {
+            position: relative; width: 84px; height: 146px; background: #ece7dc; border-radius: 3px;
+            display: flex; align-items: center; padding: 8px 4px 8px 6px; overflow: hidden;
+            box-shadow: inset 0 0 8px rgba(0,0,0,0.18), 0 1px 3px rgba(0,0,0,0.65);
+        }
         .mini-label-stripe { position: absolute; top: 0; bottom: 0; right: 0; width: 12px; background: #e5b812; border-left: 1px solid #111; }
         .mini-handwriting-zone { flex: 1; height: 100%; display: flex; align-items: center; justify-content: center; padding-right: 10px; z-index: 2; }
         .mini-label-text { writing-mode: vertical-rl; transform: rotate(180deg); font-family: 'Caveat', cursive; font-size: 1.05rem; color: #162447; font-weight: 700; white-space: nowrap; opacity: 0.92; }
-        .mini-spools-area { position: relative; width: 34px; height: 106px; background: #0d0e10; border-radius: 5px; border: 1.5px solid #2b2e33; display: flex; flex-direction: column; justify-content: space-between; align-items: center; padding: 10px 0; flex-shrink: 0; z-index: 2; }
+        .mini-spools-area {
+            position: relative; width: 34px; height: 106px; background: #0d0e10; border-radius: 5px;
+            border: 1.5px solid #2b2e33; display: flex; flex-direction: column; justify-content: space-between;
+            align-items: center; padding: 10px 0; flex-shrink: 0; z-index: 2;
+            box-shadow: inset 0 3px 8px rgba(0,0,0,0.95);
+        }
         .mini-tape-bridge { width: 14px; height: 24px; background: #1c140f; border-top: 1px solid #333; border-bottom: 1px solid #333; position: relative; }
         .mini-tape-bridge::after { content: ''; position: absolute; top: 0; bottom: 0; left: 5px; width: 3px; background: #4a2e1b; }
-        .mini-reel { width: 24px; height: 24px; border-radius: 50%; background: radial-gradient(circle, #0d0e10 35%, #d6dbe0 38%, #d6dbe0 55%, transparent 58%); border: 2.5px dashed #d6dbe0; box-shadow: 0 0 0 2px #26292e; }
+        .mini-reel {
+            width: 24px; height: 24px; border-radius: 50%;
+            background: radial-gradient(circle, #0d0e10 35%, #d6dbe0 38%, #d6dbe0 55%, transparent 58%);
+            border: 2.5px dashed #d6dbe0; box-shadow: 0 0 0 2px #26292e, 0 2px 4px rgba(0,0,0,0.9);
+        }
         .walkman-stage.is-playing .mini-reel { animation: spinReel 1.4s linear infinite; }
         @keyframes spinReel { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
         .wm-bottom { padding: 8px 12px 10px; display: flex; flex-direction: column; gap: 6px; }
         .wm-badge-row { display: flex; align-items: center; justify-content: space-between; }
-        .wm-dolby { border: 1px solid #b8bec4; padding: 1px 4px; font-size: 0.42rem; color: #e4e8ec; font-weight: bold; background: rgba(0,0,0,0.35); max-width: 100px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .wm-dolby {
+            border: 1px solid #b8bec4; padding: 1px 4px; font-size: 0.42rem; color: #e4e8ec; font-weight: bold;
+            background: rgba(0,0,0,0.42); max-width: 100px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+            box-shadow: inset 0 1px 2px rgba(0,0,0,0.8), 0 1px 0 rgba(255,255,255,0.12);
+        }
         .wm-mic-and-logo { display: flex; align-items: flex-end; justify-content: space-between; }
-        .wm-mic-dots { width: 26px; height: 26px; background-image: radial-gradient(#141618 1.2px, transparent 1.2px); background-size: 5px 5px; opacity: 0.9; }
+        .wm-mic-dots { width: 26px; height: 26px; background-image: radial-gradient(#090a0b 1.3px, transparent 1.3px); background-size: 5px 5px; opacity: 0.95; filter: drop-shadow(0 1px 0 rgba(255,255,255,0.16)); }
         .wm-logo-block { text-align: right; }
-        .wm-rec-label { font-size: 0.42rem; font-weight: 700; letter-spacing: 1px; color: #cfd4d9; }
-        .wm-walkman-word { font-family: Arial, Helvetica, sans-serif; font-size: 1.05rem; font-weight: 900; letter-spacing: 1.5px; color: #fff; line-height: 1; }
-        .wm-base-cap { height: 18px; background: linear-gradient(180deg, #141618 0%, #090a0b 100%); border-top: 2px solid #7d838a; width: 100%; }
+        .wm-rec-label { font-size: 0.42rem; font-weight: 700; letter-spacing: 1px; color: #cfd4d9; text-shadow: 0 1px 2px rgba(0,0,0,0.9); }
+        .wm-walkman-word { font-family: Arial, Helvetica, sans-serif; font-size: 1.05rem; font-weight: 900; letter-spacing: 1.5px; color: #fff; line-height: 1; text-shadow: 0 2px 4px rgba(0,0,0,0.95); }
+        .wm-base-cap { height: 18px; background: linear-gradient(180deg, #1b1e22 0%, #090a0b 100%); border-top: 2px solid #8c9298; width: 100%; box-shadow: inset 0 2px 4px rgba(0,0,0,0.8); }
 
         .player-controls { margin-top: 12px; display: flex; align-items: center; justify-content: center; gap: 18px; }
         .ctrl-btn { background: transparent; border: none; color: #fff; cursor: pointer; padding: 4px; display: inline-flex; align-items: center; justify-content: center; opacity: 0.85; transition: opacity 0.18s ease, transform 0.18s ease; }
@@ -140,13 +183,19 @@
         .ctrl-btn svg { width: 22px; height: 22px; display: block; fill: none; stroke: currentColor; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
         .ctrl-btn.play-btn svg { fill: currentColor; stroke-width: 1.5; }
         .text-action-btn { background: transparent; border: none; color: #fff; font-family: 'Courier New', Courier, monospace; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.8px; text-transform: lowercase; cursor: pointer; opacity: 0.8; }
-        .text-action-btn:hover { opacity: 1; }
+        .text-action-btn:hover { opacity: 1; color: #e5b812; }
 
         .case-perspective-stage { perspective: 1350px; width: 490px; max-width: 100%; display: flex; flex-direction: column; align-items: center; gap: 12px; }
         .jewel-case-3d { width: 100%; height: 360px; display: flex; position: relative; transform-style: preserve-3d; transform: rotateY(-12deg) rotateX(4deg); transition: transform 0.35s ease; }
         .jewel-case-3d:hover { transform: rotateY(-6deg) rotateX(2deg); }
-        .case-hinge { position: absolute; top: 0; bottom: 0; left: 50%; width: 8px; transform: translateX(-50%) translateZ(2px); background: linear-gradient(90deg, #000, rgba(255,255,255,0.28), #000); z-index: 10; pointer-events: none; }
-        .case-jcard-pane { width: 50%; height: 100%; background: #ece7dc; color: #191714; padding: 14px 12px; display: flex; flex-direction: column; border: 2px solid rgba(190,196,204,0.42); border-right: none; border-radius: 6px 0 0 6px; box-shadow: -18px 24px 48px rgba(0,0,0,0.9), inset -8px 0 14px rgba(0,0,0,0.2); transform-origin: right center; transform: rotateY(10deg); overflow: hidden; }
+        .case-hinge { position: absolute; top: 0; bottom: 0; left: 50%; width: 8px; transform: translateX(-50%) translateZ(2px); background: linear-gradient(90deg, #000, rgba(255,255,255,0.34), #000); z-index: 10; pointer-events: none; }
+        .case-jcard-pane {
+            width: 50%; height: 100%; background: #ece7dc; color: #191714; padding: 14px 12px;
+            display: flex; flex-direction: column; border: 2px solid rgba(190,196,204,0.48); border-right: none;
+            border-radius: 6px 0 0 6px;
+            box-shadow: -22px 28px 54px rgba(0,0,0,0.95), inset -10px 0 18px rgba(0,0,0,0.22), inset 2px 2px 6px rgba(255,255,255,0.55);
+            transform-origin: right center; transform: rotateY(10deg); overflow: hidden;
+        }
         .jcard-header { border-bottom: 1.5px solid #242018; padding-bottom: 6px; margin-bottom: 8px; }
         .jcard-brand { font-size: 0.56rem; font-weight: 900; letter-spacing: 0.8px; text-transform: uppercase; color: #443e34; }
         .editable-text { cursor: text; border-radius: 2px; padding: 1px 2px; }
@@ -160,30 +209,25 @@
         .track-title-wrap { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .jcard-hint { margin-top: 6px; font-size: 0.52rem; color: #5a5246; text-align: center; }
 
-        .case-cover-pane { width: 50%; height: 100%; position: relative; background: #0d0e11; border: 2px solid rgba(190,196,204,0.42); border-left: none; border-radius: 0 6px 6px 0; box-shadow: 18px 24px 48px rgba(0,0,0,0.92), inset 0 0 18px rgba(255,255,255,0.06); overflow: hidden; transform-origin: left center; transform: rotateY(-8deg); }
+        .case-cover-pane {
+            width: 50%; height: 100%; position: relative; background: #0d0e11;
+            border: 2px solid rgba(190,196,204,0.48); border-left: none; border-radius: 0 6px 6px 0;
+            box-shadow: 22px 28px 54px rgba(0,0,0,0.96), inset 0 0 22px rgba(255,255,255,0.1);
+            overflow: hidden; transform-origin: left center; transform: rotateY(-8deg);
+        }
         .cover-art { width: 100%; height: 100%; object-fit: cover; display: block; }
-        .case-cover-pane::after { content: ""; position: absolute; inset: 0; background: rgba(0, 0, 0, 0.20); pointer-events: none; z-index: 2; }
+        .case-cover-pane::after { content: ""; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(255,255,255,0.12) 0%, transparent 45%, rgba(0,0,0,0.24) 100%); pointer-events: none; z-index: 2; }
         .cover-placeholder { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 16px; text-align: center; background: linear-gradient(135deg, #1b1e24 0%, #0d0e11 100%); color: rgba(255,255,255,0.55); font-size: 0.62rem; }
-        .peek-cassette { position: absolute; right: -36px; bottom: 24px; width: 112px; height: 170px; background: linear-gradient(90deg, #1b1d20 0%, #0f1012 100%); border: 1.5px solid #484d54; border-radius: 4px; transform: rotate(-7deg); display: flex; align-items: center; justify-content: flex-start; padding-left: 10px; pointer-events: none; z-index: 4; }
-        .peek-cassette-label { width: 66px; height: 136px; background: #ece7dc; border-radius: 2px; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; }
-        .peek-cassette-stripe { position: absolute; left: 0; top: 0; bottom: 0; width: 10px; background: #e5b812; }
-        .peek-cassette-text { writing-mode: vertical-rl; transform: rotate(180deg); font-family: 'Caveat', cursive; font-size: 0.92rem; font-weight: 700; color: #162447; padding-left: 8px; white-space: nowrap; }
 
         .wm-upload-trigger { position: absolute; top: 8px; left: 8px; z-index: 6; background: rgba(0,0,0,0.65); border: 1px solid rgba(255,255,255,0.3); color: #fff; font-family: 'Courier New', Courier, monospace; font-size: 0.52rem; padding: 2px 5px; border-radius: 2px; cursor: pointer; }
         .bg-upload-trigger { background: transparent; border: none; color: #fff; font-family: 'Courier New', Courier, monospace; font-size: 0.64rem; font-weight: 700; padding: 4px 8px; cursor: pointer; opacity: 0.82; transition: opacity 0.15s ease, color 0.15s ease; }
         .bg-upload-trigger:hover { opacity: 1; color: #e5b812; }
-        .walkman-body.has-custom-skin::before {
-            background: var(--wm-custom-skin) center / cover no-repeat;
-            opacity: 0.42;
-            mix-blend-mode: overlay;
-        }
-
+        .walkman-body.has-custom-skin::before { background: var(--wm-custom-skin) center / cover no-repeat; opacity: 0.42; mix-blend-mode: overlay; }
         .cover-upload-trigger { position: absolute; top: 8px; right: 8px; z-index: 6; background: rgba(0,0,0,0.65); border: 1px solid rgba(255,255,255,0.3); color: #fff; font-family: 'Courier New', Courier, monospace; font-size: 0.56rem; padding: 3px 6px; border-radius: 2px; cursor: pointer; }
 
         .load-bar { width: 100%; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center; font-size: 0.64rem; color: rgba(255,255,255,0.75); }
-        .load-btn { background: transparent; border: none; color: #fff; font-family: 'Courier New', Courier, monospace; font-size: 0.64rem; font-weight: 700; padding: 4px 8px; border-radius: 0; cursor: pointer; opacity: 0.82; transition: opacity 0.15s ease, color 0.15s ease; }
-        .load-btn:hover { opacity: 1; color: #e5b812; background: transparent; }
-        .remote-url-input { flex: 1; min-width: 200px; max-width: 320px; background: rgba(12,14,18,0.9); border: 1px solid rgba(255,255,255,0.28); color: #fff; font-family: 'Courier New', Courier, monospace; font-size: 0.62rem; padding: 5px 8px; border-radius: 2px; outline: none; }
+        .load-btn { background: transparent; border: none; color: #fff; font-family: 'Courier New', Courier, monospace; font-size: 0.64rem; font-weight: 700; padding: 4px 8px; cursor: pointer; opacity: 0.82; transition: opacity 0.15s ease, color 0.15s ease; }
+        .load-btn:hover { opacity: 1; color: #e5b812; }
         .load-status { width: 100%; text-align: center; font-size: 0.58rem; color: rgba(229,184,18,0.9); min-height: 14px; }
         input[type="file"].hidden-input { display: none; }
 
@@ -195,7 +239,7 @@
         .export-opt-btn { background: transparent; border: 1px solid rgba(255,255,255,0.28); color: rgba(255,255,255,0.8); font-family: 'Courier New', Courier, monospace; font-size: 0.62rem; font-weight: 700; padding: 5px 10px; border-radius: 2px; cursor: pointer; }
         .export-opt-btn.is-selected { border-color: #e5b812; color: #e5b812; background: rgba(229,184,18,0.12); }
         .share-modal-close { background: transparent; border: none; color: #fff; font-family: 'Courier New', Courier, monospace; font-size: 0.76rem; font-weight: 700; cursor: pointer; }
-        .share-preview-frame { width: 240px; aspect-ratio: 9 / 16; border-radius: 10px; overflow: hidden; border: 1px solid rgba(255,255,255,0.22); background: #050505; }
+        .share-preview-frame { width: 240px; aspect-ratio: 9 / 16; border-radius: 10px; overflow: hidden; border: 1px solid rgba(255,255,255,0.22); background: #050505; box-shadow: 0 18px 42px rgba(0,0,0,0.9); }
         .share-preview-frame.is-landscape { width: 448px; max-width: 100%; aspect-ratio: 16 / 9; }
         .share-preview-canvas { width: 100%; height: 100%; display: block; }
         .share-track-info { text-align: center; font-size: 0.68rem; color: rgba(255,255,255,0.88); line-height: 1.5; }
@@ -288,7 +332,6 @@
                     <img class="cover-art" id="coverImgEl" src="asset/cover.png" alt="Cover cassetta">
                     <div class="cover-placeholder" id="coverPlaceholder" style="display:none;"><div>TRASCINA AUDIO QUI<br>oppure premi "carica beat"</div></div>
                     <button type="button" class="cover-upload-trigger" id="uploadCoverBtn">cover</button>
-
                 </div>
             </div>
 
@@ -316,12 +359,12 @@
                 <div class="top-marquee-track" id="exportMarqueeTrack">ZEDJAY // AWESOME BEATS</div>
             </div>
             <div class="share-modal-top">
-                <span id="exportModalLabel">EXPORT 9:16 • 15S</span>
+                <span id="exportModalLabel">EXPORT 9:16 • 1080P • 15S</span>
                 <button type="button" class="share-modal-close" id="closeShareBtn">back</button>
             </div>
             <div class="export-options-row">
-                <button type="button" class="export-opt-btn is-selected" data-ratio="9:16">9:16 Social</button>
-                <button type="button" class="export-opt-btn" data-ratio="16:9">16:9 YouTube</button>
+                <button type="button" class="export-opt-btn is-selected" data-ratio="9:16">9:16 Social (1080×1920)</button>
+                <button type="button" class="export-opt-btn" data-ratio="16:9">16:9 YouTube (1920×1080)</button>
             </div>
             <div class="export-options-row">
                 <button type="button" class="export-opt-btn is-selected" data-duration="15s">15 secondi</button>
@@ -337,7 +380,7 @@
                 <span id="shareSeriesSuffix"></span>
             </div>
             <div class="share-actions">
-                <button type="button" class="share-action-btn" id="recordClipBtn" title="Registra clip">
+                <button type="button" class="share-action-btn" id="recordClipBtn" title="Registra clip 1080p">
                     <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2" fill="currentColor" stroke="none"/></svg>
                 </button>
                 <button type="button" class="share-action-btn" id="copyCaptionBtn" title="Copia titolo, descrizione e hashtag">
@@ -366,7 +409,7 @@
         const walkmanUnit = document.getElementById("walkmanUnit");
         const walkmanTapeLabel = document.getElementById("walkmanTapeLabel");
         const walkmanDolbyLabel = document.getElementById("walkmanDolbyLabel");
-                const seriesTitleEl = document.getElementById("seriesTitleEl");
+        const seriesTitleEl = document.getElementById("seriesTitleEl");
         const tracklistEl = document.getElementById("tracklistEl");
         const audioPlayer = document.getElementById("audioPlayer");
         const playPauseBtn = document.getElementById("playPauseBtn");
@@ -374,7 +417,6 @@
         const autoShuffleBtn = document.getElementById("autoShuffleBtn");
         const openExportBtn = document.getElementById("openExportBtn");
         const uploadAudioBtn = document.getElementById("uploadAudioBtn");
-
         const loadStatus = document.getElementById("loadStatus");
         const audioFileInput = document.getElementById("audioFileInput");
         const uploadCoverBtn = document.getElementById("uploadCoverBtn");
@@ -398,7 +440,7 @@
                         const blob = await resp.blob();
                         const objUrl = URL.createObjectURL(blob);
                         const img = new Image();
-                        img.onload = () => { onReady(img, objUrl); };
+                        img.onload = () => onReady(img, objUrl);
                         img.onerror = () => {};
                         img.src = objUrl;
                         return;
@@ -453,7 +495,8 @@
                 const row = document.createElement("div");
                 row.className = "track-row" + (idx === state.activeIndex ? " is-active" : "");
                 const num = document.createElement("span"); num.className = "track-num"; num.textContent = String(idx + 1).padStart(2, "0") + ".";
-                const titleWrap = document.createElement("span"); titleWrap.className = "track-title-wrap editable-text"; const shownTitle = sanitizeMetaText(tr.title) || `Beat ${String(idx + 1).padStart(2, '0')}`; titleWrap.textContent = shownTitle;
+                const titleWrap = document.createElement("span"); titleWrap.className = "track-title-wrap editable-text";
+                titleWrap.textContent = sanitizeMetaText(tr.title) || `Beat ${String(idx + 1).padStart(2, '0')}`;
                 const editHandler = (e) => { e.stopPropagation(); startInlineEdit(titleWrap, tr.title, (val) => { tr.title = val; renderTracks(); }); };
                 titleWrap.addEventListener("click", (e) => { e.stopPropagation(); if (idx === state.activeIndex) editHandler(e); else selectAndPlay(idx); });
                 titleWrap.addEventListener("dblclick", editHandler);
@@ -468,7 +511,6 @@
         }
 
         const topMarqueeTrack = document.getElementById("topMarqueeTrack");
-
         function applyMarqueeNow(trackEl, text, speedPxPerSec = 72) {
             if (!trackEl) return;
             const clean = String(text || "").replace(/\s+/g, " ").trim();
@@ -481,7 +523,6 @@
             const unit = `<span class="top-marquee-item">${clean}${sep}</span>`;
             trackEl.innerHTML = `<span class="top-marquee-row">${unit}</span><span class="top-marquee-row" aria-hidden="true">${unit}</span>`;
             trackEl.style.animation = "none";
-
             const measureAndStart = () => {
                 const firstRow = trackEl.querySelector(".top-marquee-row");
                 if (!firstRow) return;
@@ -492,33 +533,27 @@
                 void trackEl.offsetWidth;
                 trackEl.style.animation = `marqueeScrollFull ${dur.toFixed(2)}s linear infinite`;
             };
-
             requestAnimationFrame(() => requestAnimationFrame(measureAndStart));
         }
 
         function updateTopMarquee(track) {
             if (!topMarqueeTrack) return;
-            if (!track) {
-                applyMarqueeNow(topMarqueeTrack, "");
-                return;
-            }
+            if (!track) { applyMarqueeNow(topMarqueeTrack, ""); return; }
             const desc = sanitizeMetaText(track.decr ?? track.description ?? track.desc ?? "");
             const title = sanitizeMetaText(track.title || "") || "BEAT";
-            const label = desc ? `${title} — ${desc}` : `${title} — BEAT IN RIPRODUZIONE`;
-            applyMarqueeNow(topMarqueeTrack, label, 72);
+            applyMarqueeNow(topMarqueeTrack, desc ? `${title} — ${desc}` : `${title} — BEAT IN RIPRODUZIONE`, 72);
         }
 
         function normalizeKey(str) {
             return String(str || "").toLowerCase().replace(/\.(mp3|wav|m4a|ogg|flac|aac)$/i, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
         }
-
         function sanitizeMetaText(txt) {
             const s = String(txt || "").replace(/\s+/g, " ").trim();
             if (!s || /^[.\-–—•·]+$/.test(s)) return "";
             return s;
         }
 
-        function parseIndexMetadata(htmlText, baseUrl) {
+        function parseIndexMetadata(htmlText) {
             const meta = {};
             try {
                 const registerEntry = (folder, file, title, description) => {
@@ -537,53 +572,36 @@
                     if (fileClean) keys.push(normalizeKey(fileClean));
                     keys.forEach(k => {
                         if (!k) return;
-                        meta[k] = {
-                            title: t || (meta[k] && meta[k].title) || "",
-                            description: d || (meta[k] && meta[k].description) || ""
-                        };
+                        meta[k] = { title: t || (meta[k] && meta[k].title) || "", description: d || (meta[k] && meta[k].description) || "" };
                     });
                 };
-
-                // Scansiona il testo cercando i marker folder: "audio" / "audio-vol2" / "audio-vol3"
-                // e i blocchi tracks: [ ... ] associati
                 const folderRegex = /folder\s*:\s*["'`](audio(?:-vol[23])?)["'`]/gi;
                 const folders = [];
                 let fm;
-                while ((fm = folderRegex.exec(htmlText)) !== null) {
-                    folders.push({ folder: fm[1].toLowerCase(), index: fm.index });
-                }
-
+                while ((fm = folderRegex.exec(htmlText)) !== null) folders.push({ folder: fm[1].toLowerCase(), index: fm.index });
                 const entryRegex = /\{\s*title\s*:\s*"([^"]*)"\s*,\s*desc\s*:\s*"([^"]*)"[\s\S]*?file\s*:\s*"(beat-\d{2}\.mp3)"[\s\S]*?\}/gi;
                 let em;
                 while ((em = entryRegex.exec(htmlText)) !== null) {
                     const pos = em.index;
                     let currentFolder = "audio";
                     for (let i = 0; i < folders.length; i++) {
-                        if (folders[i].index < pos) currentFolder = folders[i].folder;
-                        else break;
+                        if (folders[i].index < pos) currentFolder = folders[i].folder; else break;
                     }
                     const rawDesc = em[2].trim();
-                    const cleanDesc = rawDesc === "//" ? "" : rawDesc;
-                    registerEntry(currentFolder, em[3], em[1], cleanDesc);
+                    registerEntry(currentFolder, em[3], em[1], rawDesc === "//" ? "" : rawDesc);
                 }
             } catch (_) {}
             return meta;
         }
 
         async function fetchRepoIndexMetadata() {
-            const candidates = [
-                `${REPO_BASE}index.html`,
-                "https://raw.githubusercontent.com/zammacco8-dev/Awesome-Beats/main/index.html",
-                "index.html"
-            ];
+            const candidates = [`${REPO_BASE}index.html`, "https://raw.githubusercontent.com/zammacco8-dev/Awesome-Beats/main/index.html", "index.html"];
             let merged = {};
             for (const url of candidates) {
                 try {
                     const r = await fetch(url, { cache: "no-store" });
                     if (!r.ok) continue;
-                    const txt = await r.text();
-                    const parsed = parseIndexMetadata(txt, url);
-                    merged = { ...merged, ...parsed };
+                    merged = { ...merged, ...parseIndexMetadata(await r.text()) };
                 } catch (_) {}
             }
             for (const jName of ["tracks.json", "beats.json", "catalog.json", "playlist.json"]) {
@@ -608,31 +626,19 @@
             }
             state.catalogMeta = merged;
             const metaCount = Object.values(merged).filter(v => v && v.title).length;
-            if (loadStatus) {
-                loadStatus.textContent = metaCount
-                    ? `Metadati letti da index.html: ${metaCount} tracce.`
-                    : "Attenzione: nessun titolo trovato in index.html (controlla CORS/percorso o usa il nome beat).";
-            }
+            if (loadStatus) loadStatus.textContent = metaCount ? `Metadati letti da index.html: ${metaCount} tracce.` : "Nessun titolo trovato in index.html.";
             return merged;
         }
 
         function resolveTrackMeta(vol, num, fallbackTitle) {
             const vClean = String(vol || "audio").toLowerCase();
-            const fullKey = normalizeKey(`${vClean}/beat-${num}`);
-            const shortKey = vClean === "audio" ? normalizeKey(`beat-${num}`) : "";
-            const entry = state.catalogMeta[fullKey] || (shortKey ? state.catalogMeta[shortKey] : null) || null;
-            const cleanTitle = sanitizeMetaText(entry && entry.title);
-            const cleanDesc = sanitizeMetaText(entry && entry.description);
-            return {
-                title: cleanTitle || fallbackTitle,
-                description: cleanDesc
-            };
+            const entry = state.catalogMeta[normalizeKey(`${vClean}/beat-${num}`)] || (vClean === "audio" ? state.catalogMeta[normalizeKey(`beat-${num}`)] : null) || null;
+            return { title: sanitizeMetaText(entry && entry.title) || fallbackTitle, description: sanitizeMetaText(entry && entry.description) };
         }
 
         function selectAndPlay(idx) {
             const tr = state.tracks[idx]; if (!tr) return;
-            state.activeIndex = idx; audioPlayer.src = tr.url; audioPlayer.play().catch(() => {}); renderTracks();
-            updateTopMarquee(tr);
+            state.activeIndex = idx; audioPlayer.src = tr.url; audioPlayer.play().catch(() => {}); renderTracks(); updateTopMarquee(tr);
         }
 
         function addAudioFiles(fileList) {
@@ -662,7 +668,7 @@
 
         async function loadRepoVolumes(selectedVols = REPO_VOLS, autoPlayFirst = true) {
             const vols = selectedVols === "all" ? REPO_VOLS : selectedVols;
-            loadStatus.textContent = "Controllo cartelle beat-01..15...";
+            loadStatus.textContent = "Controllo cartelle beat-01..30...";
             const found = []; const existingUrls = new Set(state.tracks.map(t => t.url));
             await fetchRepoIndexMetadata();
             for (const vol of vols) {
@@ -674,8 +680,7 @@
                         consecutiveMisses = 0;
                         if (!existingUrls.has(url)) {
                             existingUrls.add(url);
-                            const fallback = vols.length > 1 ? `${vol} / beat-${num}` : `beat-${num}`;
-                            const meta = resolveTrackMeta(vol, num, fallback);
+                            const meta = resolveTrackMeta(vol, num, vols.length > 1 ? `${vol} / beat-${num}` : `beat-${num}`);
                             found.push({ title: meta.title, description: meta.description, decr: meta.description, url });
                         }
                     } else {
@@ -691,23 +696,6 @@
                 if (autoPlayFirst && (wasEmpty || state.activeIndex < 0)) selectAndPlay(0);
                 loadStatus.textContent = `Trovati ${found.length} beat pronti in play.`;
             } else { loadStatus.textContent = "Nessun beat-XX.mp3 trovato nei volumi selezionati."; }
-        }
-
-        async function loadFromRemoteUrl(rawUrl) {
-            const trimmed = (rawUrl || "").trim();
-            if (!trimmed) { await loadRepoVolumes(REPO_VOLS, true); return; }
-            let parsed; try { parsed = new URL(trimmed); } catch (_) { loadStatus.textContent = "Link non valido."; return; }
-            const volMatch = parsed.pathname.match(/\/(audio(?:-vol[23])?)\/?$/i);
-            if (parsed.hostname === "zammacco8-dev.github.io" && parsed.pathname.includes("/Awesome-Beats/")) {
-                await loadRepoVolumes(volMatch ? [volMatch[1].toLowerCase()] : REPO_VOLS, true); return;
-            }
-            if (/\.(mp3|wav|m4a|ogg|flac|aac)(\?.*)?$/i.test(parsed.pathname)) {
-                const title = decodeURIComponent(parsed.pathname.split("/").pop().replace(/\.[^/.]+$/, "")) || "Remote Beat";
-                const wasEmpty = state.tracks.length === 0;
-                state.tracks.push({ title, url: parsed.href }); renderTracks(); if (wasEmpty) selectAndPlay(0);
-                loadStatus.textContent = `In play: ${title}`; return;
-            }
-            loadStatus.textContent = "Usa un link .mp3 diretto, i pulsanti vol 1-3 o 'carica beat'.";
         }
 
         document.querySelectorAll("#volBar [data-vol]").forEach(btn => btn.addEventListener("click", () => {
@@ -745,9 +733,7 @@
             const reader = new FileReader();
             reader.onload = () => {
                 const dataUrl = reader.result;
-                if (bgLayerEl) {
-                    bgLayerEl.style.background = `radial-gradient(ellipse 75% 70% at 50% 46%, rgba(0, 0, 0, 0.45) 0%, rgba(0, 0, 0, 0.72) 48%, rgba(0, 0, 0, 0.98) 84%, #000 100%), url("${dataUrl}") center / cover no-repeat`;
-                }
+                if (bgLayerEl) bgLayerEl.style.background = `radial-gradient(ellipse 75% 70% at 50% 46%, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0.72) 48%, rgba(0,0,0,0.98) 84%, #000 100%), url("${dataUrl}") center / cover no-repeat`;
                 const img = new Image(); img.crossOrigin = "anonymous"; img.onload = () => { state.bgImgObj = img; }; img.src = dataUrl;
             };
             reader.readAsDataURL(file);
@@ -765,46 +751,147 @@
             selectAndPlay(nextIdx);
         });
 
-        /* EXPORT */
+        /* EXPORT 1080p HD CON RILIEVI POTENZIATI */
         const shareModal = document.getElementById("shareModal"), closeShareBtn = document.getElementById("closeShareBtn");
         const exportModalLabel = document.getElementById("exportModalLabel"), sharePreviewFrame = document.getElementById("sharePreviewFrame");
-        const sharePreviewCanvas = document.getElementById("sharePreviewCanvas"), shareTrackInfo = document.getElementById("shareTrackInfo");
+        const sharePreviewCanvas = document.getElementById("sharePreviewCanvas");
         const recordClipBtn = document.getElementById("recordClipBtn"), copyCaptionBtn = document.getElementById("copyCaptionBtn"), downloadClipBtn = document.getElementById("downloadClipBtn"), shareStatusText = document.getElementById("shareStatusText");
         let previewRaf = null, isRecording = false, exportedUrl = null, exportedName = "";
 
         function syncExportCanvasRatio() {
             const isLandscape = state.exportRatio === "16:9";
-            sharePreviewCanvas.width = isLandscape ? 1920 : 1080; sharePreviewCanvas.height = isLandscape ? 1080 : 1920;
+            sharePreviewCanvas.width = isLandscape ? 1920 : 1080;
+            sharePreviewCanvas.height = isLandscape ? 1080 : 1920;
             sharePreviewFrame.classList.toggle("is-landscape", isLandscape);
-            exportModalLabel.textContent = `EXPORT ${state.exportRatio} • ${state.exportDuration.toUpperCase()}`;
+            exportModalLabel.textContent = `EXPORT ${state.exportRatio} • 1080P • ${state.exportDuration.toUpperCase()}`;
         }
         document.querySelectorAll("[data-ratio]").forEach(btn => btn.addEventListener("click", () => { if (isRecording) return; state.exportRatio = btn.getAttribute("data-ratio"); document.querySelectorAll("[data-ratio]").forEach(b => b.classList.toggle("is-selected", b === btn)); syncExportCanvasRatio(); }));
         document.querySelectorAll("[data-duration]").forEach(btn => btn.addEventListener("click", () => { if (isRecording) return; state.exportDuration = btn.getAttribute("data-duration"); document.querySelectorAll("[data-duration]").forEach(b => b.classList.toggle("is-selected", b === btn)); syncExportCanvasRatio(); }));
 
-        function roundRect(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x+r,y); ctx.lineTo(x+w-r,y); ctx.quadraticCurveTo(x+w,y,x+w,y+r); ctx.lineTo(x+w,y+h-r); ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h); ctx.lineTo(x+r,y+h); ctx.quadraticCurveTo(x,y+h,x,y+h-r); ctx.lineTo(x,y+r); ctx.quadraticCurveTo(x,y,x+r,y); ctx.closePath(); }
-        function drawCoverFit(ctx, img, w, h) { const ir = img.width/img.height, cr = w/h; let dw,dh,dx,dy; if (ir>cr){dh=h;dw=h*ir;dx=(w-dw)/2;dy=0;}else{dw=w;dh=w/ir;dx=0;dy=(h-dh)/2;} ctx.drawImage(img,dx,dy,dw,dh); }
-        function drawReel(ctx, cx, cy, r, angle) { ctx.save(); ctx.translate(cx,cy); ctx.rotate(angle); ctx.fillStyle="#0d0e10"; ctx.beginPath(); ctx.arc(0,0,r,0,Math.PI*2); ctx.fill(); ctx.strokeStyle="#d6dbe0"; ctx.lineWidth=5; ctx.setLineDash([8,6]); ctx.beginPath(); ctx.arc(0,0,r-2,0,Math.PI*2); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle="#d6dbe0"; ctx.beginPath(); ctx.arc(0,0,r*0.55,0,Math.PI*2); ctx.fill(); ctx.fillStyle="#0d0e10"; ctx.beginPath(); ctx.arc(0,0,r*0.32,0,Math.PI*2); ctx.fill(); ctx.restore(); }
+        function roundRect(ctx, x, y, w, h, r) {
+            ctx.beginPath(); ctx.moveTo(x+r,y); ctx.lineTo(x+w-r,y); ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+            ctx.lineTo(x+w,y+h-r); ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h); ctx.lineTo(x+r,y+h);
+            ctx.quadraticCurveTo(x,y+h,x,y+h-r); ctx.lineTo(x,y+r); ctx.quadraticCurveTo(x,y,x+r,y); ctx.closePath();
+        }
+        function drawCoverFit(ctx, img, w, h) {
+            const ir = img.width/img.height, cr = w/h; let dw,dh,dx,dy;
+            if (ir>cr){dh=h;dw=h*ir;dx=(w-dw)/2;dy=0;}else{dw=w;dh=w/ir;dx=0;dy=(h-dh)/2;}
+            ctx.drawImage(img,dx,dy,dw,dh);
+        }
+
+        function drawReel(ctx, cx, cy, r, angle) {
+            ctx.save(); ctx.translate(cx,cy);
+            // Ombra di profondità sotto la bobina
+            ctx.shadowColor = "rgba(0,0,0,0.9)"; ctx.shadowBlur = 4; ctx.shadowOffsetY = 1.5;
+            ctx.rotate(angle);
+            ctx.fillStyle="#0d0e10"; ctx.beginPath(); ctx.arc(0,0,r,0,Math.PI*2); ctx.fill();
+            ctx.shadowColor = "transparent";
+            ctx.strokeStyle="#d6dbe0"; ctx.lineWidth=4.5; ctx.setLineDash([7,5]);
+            ctx.beginPath(); ctx.arc(0,0,r-2,0,Math.PI*2); ctx.stroke(); ctx.setLineDash([]);
+            // Denti/fori bobina per maggiore dettaglio
+            const hubG = ctx.createRadialGradient(-2,-2,1,0,0,r*0.56);
+            hubG.addColorStop(0,"#ffffff"); hubG.addColorStop(0.5,"#d6dbe0"); hubG.addColorStop(1,"#9ca2a8");
+            ctx.fillStyle=hubG; ctx.beginPath(); ctx.arc(0,0,r*0.55,0,Math.PI*2); ctx.fill();
+            ctx.fillStyle="#0d0e10"; ctx.beginPath(); ctx.arc(0,0,r*0.32,0,Math.PI*2); ctx.fill();
+            ctx.restore();
+        }
 
         function drawWalkmanExact(ctx, cx, cy, scale, angle, isPlaying) {
-            ctx.save(); ctx.translate(cx,cy); ctx.scale(scale,scale); ctx.translate(-155,-226);
-            ctx.strokeStyle="#8c9298"; ctx.lineWidth=4; ctx.beginPath(); ctx.moveTo(10,368); ctx.lineTo(10,168); ctx.quadraticCurveTo(10,8,155,8); ctx.quadraticCurveTo(300,8,300,168); ctx.lineTo(300,368); ctx.stroke();
-            ctx.strokeStyle="#141414"; ctx.lineWidth=5; ctx.beginPath(); ctx.moveTo(102,103); ctx.quadraticCurveTo(102,28,152,28); ctx.quadraticCurveTo(202,28,202,82); ctx.stroke();
-            ctx.fillStyle="#1b1d20"; roundRect(ctx,198,82,13,28,2); ctx.fill();
-            const drawEarpad=(x,deg)=>{ctx.save();ctx.translate(x,368);ctx.rotate((deg*Math.PI)/180);const g=ctx.createRadialGradient(-8,-10,6,0,0,56);g.addColorStop(0,"#3d4146");g.addColorStop(0.7,"#1d2024");g.addColorStop(1,"#101214");ctx.fillStyle=g;roundRect(ctx,-28,-45,56,90,30);ctx.fill();ctx.restore();};
+            ctx.save();
+            ctx.translate(cx,cy); ctx.scale(scale,scale); ctx.translate(-155,-226);
+
+            // Ombra di proiezione morbida sull'intera unità
+            ctx.save();
+            ctx.shadowColor = "rgba(0,0,0,0.92)";
+            ctx.shadowBlur = 24;
+            ctx.shadowOffsetY = 16;
+            // Archetto cuffie con riflesso metallico
+            ctx.strokeStyle="#8c9298"; ctx.lineWidth=5;
+            ctx.beginPath(); ctx.moveTo(10,368); ctx.lineTo(10,168); ctx.quadraticCurveTo(10,8,155,8); ctx.quadraticCurveTo(300,8,300,168); ctx.lineTo(300,368); ctx.stroke();
+            ctx.restore();
+            // Highlight superiore sull'archetto
+            ctx.strokeStyle="rgba(255,255,255,0.42)"; ctx.lineWidth=1.5;
+            ctx.beginPath(); ctx.moveTo(11,168); ctx.quadraticCurveTo(11,10,155,10); ctx.quadraticCurveTo(299,10,299,168); ctx.stroke();
+
+            // Cavo jack e spinotto con rilievo cilindrico
+            ctx.strokeStyle="#141414"; ctx.lineWidth=5.5;
+            ctx.beginPath(); ctx.moveTo(102,103); ctx.quadraticCurveTo(102,28,152,28); ctx.quadraticCurveTo(202,28,202,82); ctx.stroke();
+            ctx.strokeStyle="rgba(255,255,255,0.22)"; ctx.lineWidth=1;
+            ctx.beginPath(); ctx.moveTo(103,100); ctx.quadraticCurveTo(103,30,152,30); ctx.quadraticCurveTo(201,30,201,80); ctx.stroke();
+            const plugG = ctx.createLinearGradient(198,82,211,82);
+            plugG.addColorStop(0,"#0d0d0d"); plugG.addColorStop(0.35,"#42474e"); plugG.addColorStop(0.7,"#23262a"); plugG.addColorStop(1,"#090a0c");
+            ctx.fillStyle=plugG; roundRect(ctx,198,82,13,28,2); ctx.fill();
+
+            // Padiglioni con volume radiale 3D
+            const drawEarpad=(x,deg)=>{
+                ctx.save(); ctx.translate(x,368); ctx.rotate((deg*Math.PI)/180);
+                ctx.shadowColor="rgba(0,0,0,0.95)"; ctx.shadowBlur=18; ctx.shadowOffsetY=10;
+                const g=ctx.createRadialGradient(-10,-12,4,0,0,58);
+                g.addColorStop(0,"#50555c"); g.addColorStop(0.45,"#2a2e33"); g.addColorStop(0.78,"#16191c"); g.addColorStop(1,"#0b0c0e");
+                ctx.fillStyle=g; roundRect(ctx,-28,-45,56,90,30); ctx.fill();
+                ctx.shadowColor="transparent";
+                ctx.strokeStyle="rgba(255,255,255,0.16)"; ctx.lineWidth=1.2;
+                roundRect(ctx,-26,-43,52,86,28); ctx.stroke();
+                ctx.restore();
+            };
             drawEarpad(32,-14); drawEarpad(278,14);
-            ctx.fillStyle="#7d838a"; roundRect(ctx,42,124,12,36,3); ctx.fill(); roundRect(ctx,42,170,12,36,3); ctx.fill(); roundRect(ctx,42,216,12,20,3); ctx.fill(); roundRect(ctx,42,246,12,20,3); ctx.fill();
+
+            // Tasti laterali cromati con bevel
+            const drawSideBtn=(y,h)=>{
+                ctx.save(); ctx.shadowColor="rgba(0,0,0,0.85)"; ctx.shadowBlur=6; ctx.shadowOffsetX=-2; ctx.shadowOffsetY=2;
+                const sg=ctx.createLinearGradient(42,y,54,y);
+                sg.addColorStop(0,"#4b5056"); sg.addColorStop(0.45,"#a8aeb5"); sg.addColorStop(0.75,"#d0d5da"); sg.addColorStop(1,"#585e64");
+                ctx.fillStyle=sg; roundRect(ctx,42,y,12,h,3); ctx.fill();
+                ctx.strokeStyle="#23262a"; ctx.lineWidth=1; roundRect(ctx,42,y,12,h,3); ctx.stroke();
+                ctx.restore();
+            };
+            drawSideBtn(124,36); drawSideBtn(170,36); drawSideBtn(216,20); drawSideBtn(246,20);
+
+            // Corpo principale Walkman con ombreggiatura 3D profonda
             ctx.save(); ctx.translate(55,44);
-            const bg=ctx.createLinearGradient(0,0,200,345); bg.addColorStop(0,"#4b5056"); bg.addColorStop(0.45,"#34383d"); bg.addColorStop(1,"#23262a"); ctx.fillStyle=bg; roundRect(ctx,0,0,200,345,6); ctx.fill();
-            if(state.textureImgObj){ctx.save();roundRect(ctx,0,0,200,345,6);ctx.clip();ctx.globalAlpha=0.42;drawCoverFit(ctx,state.textureImgObj,200,345);ctx.globalAlpha=1;ctx.fillStyle="rgba(0,0,0,0.10)";ctx.fillRect(0,0,200,345);ctx.restore();}
-            ctx.strokeStyle="#1b1e21"; ctx.lineWidth=2; roundRect(ctx,0,0,200,345,6); ctx.stroke();
+            ctx.save();
+            ctx.shadowColor="rgba(0,0,0,0.98)"; ctx.shadowBlur=32; ctx.shadowOffsetY=18;
+            const bg=ctx.createLinearGradient(0,0,200,345);
+            bg.addColorStop(0,"#555b62"); bg.addColorStop(0.42,"#34383d"); bg.addColorStop(0.85,"#23262a"); bg.addColorStop(1,"#181b1e");
+            ctx.fillStyle=bg; roundRect(ctx,0,0,200,345,7); ctx.fill();
+            ctx.restore();
+
+            if(state.textureImgObj){
+                ctx.save(); roundRect(ctx,0,0,200,345,7); ctx.clip();
+                ctx.globalAlpha=0.42; drawCoverFit(ctx,state.textureImgObj,200,345);
+                ctx.globalAlpha=1; ctx.fillStyle="rgba(0,0,0,0.10)"; ctx.fillRect(0,0,200,345); ctx.restore();
+            }
+
+            // Riflesso diagonale sul telaio metallico
+            ctx.save(); roundRect(ctx,0,0,200,345,7); ctx.clip();
+            const sheen=ctx.createLinearGradient(0,0,200,220);
+            sheen.addColorStop(0,"rgba(255,255,255,0.14)"); sheen.addColorStop(0.35,"rgba(255,255,255,0.02)"); sheen.addColorStop(0.6,"rgba(0,0,0,0.08)"); sheen.addColorStop(1,"rgba(0,0,0,0.28)");
+            ctx.fillStyle=sheen; ctx.fillRect(0,0,200,345); ctx.restore();
+
+            // Bordi bevel (luce alto-sinistra, ombra basso-destra)
+            ctx.strokeStyle="#121417"; ctx.lineWidth=2.5; roundRect(ctx,0,0,200,345,7); ctx.stroke();
+            ctx.strokeStyle="rgba(255,255,255,0.34)"; ctx.lineWidth=1.5;
+            ctx.beginPath(); ctx.moveTo(6,1.5); ctx.lineTo(194,1.5); ctx.moveTo(1.5,6); ctx.lineTo(1.5,338); ctx.stroke();
+
+            // LED con alone luminoso
             ctx.fillStyle=isPlaying?"#ff3b1f":"#2b1111"; ctx.beginPath(); ctx.arc(16,15,3.5,0,Math.PI*2); ctx.fill();
-            if(isPlaying){ctx.save();ctx.shadowColor="#ff3b1f";ctx.shadowBlur=12;ctx.fillStyle="#ff3b1f";ctx.beginPath();ctx.arc(16,15,3.5,0,Math.PI*2);ctx.fill();ctx.restore();}
+            if(isPlaying){
+                ctx.save(); ctx.shadowColor="#ff3b1f"; ctx.shadowBlur=14; ctx.fillStyle="#ff3b1f";
+                ctx.beginPath(); ctx.arc(16,15,3.5,0,Math.PI*2); ctx.fill();
+                ctx.fillStyle="rgba(255,255,255,0.75)"; ctx.beginPath(); ctx.arc(15,14,1.1,0,Math.PI*2); ctx.fill();
+                ctx.restore();
+            }
             ctx.fillStyle="#c2c7cc"; ctx.font="bold 7px 'Courier New', monospace"; ctx.textAlign="left"; ctx.fillText("HIP HOP CULTURE",25,17);
             ctx.fillStyle="#e4e8ec"; ctx.font="900 8px 'Courier New', monospace"; ctx.textAlign="right"; ctx.fillText("ZEDJAY",188,17);
-            ctx.fillStyle="#090a0c"; roundRect(ctx,37,40,126,192,5); ctx.fill();
-            ctx.strokeStyle="#1e2124"; ctx.lineWidth=3; roundRect(ctx,37,40,126,192,5); ctx.stroke();
+
+            // Finestra cassetta incassata con profondità
+            ctx.fillStyle="#08090b"; roundRect(ctx,37,40,126,192,5); ctx.fill();
+            ctx.strokeStyle="#1b1e22"; ctx.lineWidth=3.2; roundRect(ctx,37,40,126,192,5); ctx.stroke();
+            ctx.strokeStyle="rgba(255,255,255,0.16)"; ctx.lineWidth=1; roundRect(ctx,35.5,38.5,129,195,6); ctx.stroke();
+
+            // Mini cassetta
             ctx.fillStyle="#16181b"; roundRect(ctx,44,48,112,176,4); ctx.fill();
-            ctx.strokeStyle="#3f4348"; ctx.lineWidth=1; roundRect(ctx,44,48,112,176,4); ctx.stroke();
+            ctx.strokeStyle="#43484e"; ctx.lineWidth=1.2; roundRect(ctx,44,48,112,176,4); ctx.stroke();
             ctx.fillStyle="#ece7dc"; roundRect(ctx,58,63,84,146,3); ctx.fill();
             ctx.fillStyle="#e5b812"; ctx.fillRect(130,63,12,146);
             ctx.strokeStyle="#111"; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(130,63); ctx.lineTo(130,209); ctx.stroke();
@@ -814,59 +901,64 @@
             ctx.fillStyle="#4a2e1b"; ctx.fillRect(79,124,3,24);
             drawReel(ctx,81,105,11.5,angle); drawReel(ctx,81,167,11.5,angle);
             ctx.save(); ctx.translate(112,136); ctx.rotate(-Math.PI/2); ctx.fillStyle="#162447"; ctx.font="700 16px 'Caveat', cursive, sans-serif"; ctx.textAlign="center"; ctx.fillText(state.seriesTitle,0,0); ctx.restore();
+
+            // Riflesso vetro sulla finestra cassetta
+            ctx.save(); roundRect(ctx,38,41,124,190,4); ctx.clip();
+            const glassG=ctx.createLinearGradient(38,41,162,231);
+            glassG.addColorStop(0,"rgba(255,255,255,0.18)"); glassG.addColorStop(0.28,"rgba(255,255,255,0.04)"); glassG.addColorStop(0.5,"rgba(255,255,255,0.0)"); glassG.addColorStop(1,"rgba(255,255,255,0.06)");
+            ctx.fillStyle=glassG; ctx.fillRect(38,41,124,190); ctx.restore();
+
+            // Badge e microfono incisi
             ctx.strokeStyle="#b8bec4"; ctx.lineWidth=1; roundRect(ctx,12,248,76,13,1); ctx.stroke();
             ctx.fillStyle="#e4e8ec"; ctx.font="bold 6.5px 'Courier New', monospace"; ctx.textAlign="left"; ctx.fillText(state.seriesTitle.toUpperCase().slice(0,14),16,257);
             ctx.fillStyle="#cfd4d9"; ctx.font="bold 6.5px 'Courier New', monospace"; ctx.textAlign="right"; ctx.fillText("MIX-MASTER/ZJ",188,257);
-            ctx.fillStyle="#141618"; for(let r=0;r<5;r++){for(let c=0;c<5;c++){ctx.beginPath();ctx.arc(15+c*5,284+r*5,1.2,0,Math.PI*2);ctx.fill();}}
+            for(let r=0;r<5;r++){for(let c=0;c<5;c++){
+                ctx.fillStyle="rgba(255,255,255,0.12)"; ctx.beginPath(); ctx.arc(15+c*5,284.7+r*5,1.2,0,Math.PI*2); ctx.fill();
+                ctx.fillStyle="#0b0d0f"; ctx.beginPath(); ctx.arc(15+c*5,284+r*5,1.2,0,Math.PI*2); ctx.fill();
+            }}
             ctx.fillStyle="#cfd4d9"; ctx.font="700 6.5px 'Courier New', monospace"; ctx.textAlign="right"; ctx.fillText("Sampled And Produced In",188,288);
             ctx.fillStyle="#fff"; ctx.font="900 17px Arial, sans-serif"; ctx.textAlign="right"; ctx.fillText("LA TANA",188,308);
             ctx.fillStyle="#0d0f11"; ctx.fillRect(0,327,200,18);
-            ctx.strokeStyle="#7d838a"; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(0,327); ctx.lineTo(200,327); ctx.stroke();
+            ctx.strokeStyle="#8c9298"; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(0,327); ctx.lineTo(200,327); ctx.stroke();
             ctx.restore(); ctx.restore();
         }
 
         function drawStoryFrame(ctx, w, h, trackTitle, angle, timeSec, trackDesc = "") {
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = "high";
             const isLandscape = w > h;
             ctx.fillStyle = "#050505"; ctx.fillRect(0, 0, w, h);
-            if (state.bgImgObj) {
-                drawCoverFit(ctx, state.bgImgObj, w, h);
-            }
+            if (state.bgImgObj) drawCoverFit(ctx, state.bgImgObj, w, h);
+
             const vig = ctx.createRadialGradient(w*0.5, h*0.46, Math.min(w,h)*0.12, w*0.5, h*0.46, Math.max(w,h)*0.82);
-            vig.addColorStop(0, "rgba(0, 0, 0, 0.45)");
+            vig.addColorStop(0, "rgba(0, 0, 0, 0.42)");
             vig.addColorStop(0.48, "rgba(0, 0, 0, 0.72)");
             vig.addColorStop(0.84, "rgba(0, 0, 0, 0.98)");
             vig.addColorStop(1, "rgba(0, 0, 0, 1)");
-            ctx.fillStyle = vig;
-            ctx.fillRect(0, 0, w, h);
+            ctx.fillStyle = vig; ctx.fillRect(0, 0, w, h);
 
             drawWalkmanExact(ctx, isLandscape ? w*0.30 : w*0.5, isLandscape ? h*0.5 : h*0.43, isLandscape ? 1.85 : 2.25, angle, true);
+
             const clean = trackTitle.length > 40 ? trackTitle.slice(0,39) + "…" : trackTitle;
             const fullDesc = (trackDesc || "").trim();
-            const marqueeText = fullDesc
-                ? `${trackTitle.toUpperCase()}  —  ${fullDesc.toUpperCase()}  //  `
-                : `${trackTitle.toUpperCase()}  //  `;
+            const marqueeText = fullDesc ? `${trackTitle.toUpperCase()}  —  ${fullDesc.toUpperCase()}  //  ` : `${trackTitle.toUpperCase()}  //  `;
 
-            // Striscia scorrevole in alto (marquee) identica alla pagina principale
             ctx.save();
             const barY = isLandscape ? 58 : 74;
             ctx.font = isLandscape ? "bold 24px 'Courier New', monospace" : "bold 26px 'Courier New', monospace";
             ctx.textAlign = "left";
             const textW = Math.max(ctx.measureText(marqueeText).width, 1);
-            const speed = isLandscape ? 110 : 120;
-            const offset = -((timeSec * speed) % textW);
-            ctx.fillStyle = "#ffffff";
-            ctx.shadowColor = "rgba(0,0,0,0.95)";
-            ctx.shadowBlur = 10;
+            const offset = -((timeSec * (isLandscape ? 110 : 120)) % textW);
+            ctx.fillStyle = "#ffffff"; ctx.shadowColor = "rgba(0,0,0,0.95)"; ctx.shadowBlur = 10;
             ctx.fillText(marqueeText, offset, barY);
             ctx.fillText(marqueeText, offset + textW, barY);
             if (offset + textW * 2 < w) ctx.fillText(marqueeText, offset + textW * 2, barY);
             ctx.restore();
 
-            ctx.fillStyle = "#fff"; ctx.font = "bold 44px 'Courier New', monospace";
+            ctx.fillStyle = "#fff"; ctx.font = "bold 46px 'Courier New', monospace";
             ctx.textAlign = isLandscape ? "left" : "center";
             ctx.fillText(clean, isLandscape ? w*0.52 : w/2, isLandscape ? h*0.35 : h*0.74);
 
-            // Descrizione completa con word-wrap (nessun taglio alle prime parole)
             let descBottomY = isLandscape ? h*0.35 : h*0.74;
             if (fullDesc) {
                 ctx.fillStyle = "rgba(255,255,255,0.88)";
@@ -874,25 +966,20 @@
                 const maxW = isLandscape ? w*0.42 : w*0.84;
                 const lineH = isLandscape ? 30 : 32;
                 const words = fullDesc.split(/\s+/);
-                let line = "";
-                let y = isLandscape ? h*0.42 : h*0.785;
+                let line = "", y = isLandscape ? h*0.42 : h*0.785;
                 for (let n = 0; n < words.length; n++) {
                     const testLine = line ? line + " " + words[n] : words[n];
                     if (ctx.measureText(testLine).width > maxW && line) {
                         ctx.fillText(line, isLandscape ? w*0.52 : w/2, y);
-                        line = words[n];
-                        y += lineH;
-                    } else {
-                        line = testLine;
-                    }
+                        line = words[n]; y += lineH;
+                    } else line = testLine;
                 }
-                if (line) {
-                    ctx.fillText(line, isLandscape ? w*0.52 : w/2, y);
-                }
+                if (line) ctx.fillText(line, isLandscape ? w*0.52 : w/2, y);
                 descBottomY = y;
             }
             ctx.fillStyle = "#e5b812"; ctx.font = "bold 28px 'Courier New', monospace";
             ctx.fillText(state.seriesTitle.toUpperCase(), isLandscape ? w*0.52 : w/2, descBottomY + (isLandscape ? 46 : 42));
+
             const waveW = isLandscape ? w*0.40 : 720, waveX0 = isLandscape ? w*0.52 : (w-waveW)/2, waveY = isLandscape ? h*0.64 : h*0.90;
             const barCount = isLandscape ? 48 : 60, spacing = waveW / barCount;
             ctx.lineCap = "round"; ctx.lineWidth = 5;
@@ -910,18 +997,13 @@
             const tick = (now) => {
                 if (!shareModal.classList.contains("is-open")) return;
                 const el = (now - t0) / 1000;
-                const curTr = state.tracks[state.activeIndex]; drawStoryFrame(ctx, sharePreviewCanvas.width, sharePreviewCanvas.height, curTr?.title || state.seriesTitle, (el*Math.PI*2)/1.4, el%15, curTr?.description || "");
+                const curTr = state.tracks[state.activeIndex];
+                drawStoryFrame(ctx, sharePreviewCanvas.width, sharePreviewCanvas.height, curTr?.title || state.seriesTitle, (el*Math.PI*2)/1.4, el%15, curTr?.description || "");
                 previewRaf = requestAnimationFrame(tick);
             };
             previewRaf = requestAnimationFrame(tick);
         }
         function stopPreviewLoop() { if (previewRaf) { cancelAnimationFrame(previewRaf); previewRaf = null; } }
-
-        function formatTrackExportInfo(tr) {
-            if (!tr) return state.seriesTitle;
-            const desc = (tr.description || "").trim();
-            return desc ? `${tr.title} — ${desc}` : tr.title;
-        }
 
         const shareTitleEdit = document.getElementById("shareTitleEdit");
         const shareDescEdit = document.getElementById("shareDescEdit");
@@ -937,47 +1019,24 @@
             if (shareDescSep) shareDescSep.style.display = "inline";
             if (shareSeriesSuffix) shareSeriesSuffix.textContent = ` • ${state.seriesTitle}`;
             const expMarquee = document.getElementById("exportMarqueeTrack");
-            if (expMarquee) {
-                const titleDesc = desc ? `${title} — ${desc}` : title;
-                applyMarqueeNow(expMarquee, titleDesc, 72);
-            }
-            updateTopMarquee(tr);
-            renderTracks();
+            if (expMarquee) applyMarqueeNow(expMarquee, desc ? `${title} — ${desc}` : title, 72);
+            updateTopMarquee(tr); renderTracks();
         }
 
-        if (shareTitleEdit) {
-            shareTitleEdit.addEventListener("click", (e) => {
-                e.stopPropagation();
-                const tr = state.tracks[state.activeIndex];
-                if (!tr) return;
-                startInlineEdit(shareTitleEdit, sanitizeMetaText(tr.title) || state.seriesTitle, (val) => {
-                    tr.title = val;
-                    syncExportMetaUI(tr);
-                });
-            });
-        }
-
-        if (shareDescEdit) {
-            shareDescEdit.addEventListener("click", (e) => {
-                e.stopPropagation();
-                const tr = state.tracks[state.activeIndex];
-                if (!tr) return;
-                const currentDesc = sanitizeMetaText(tr.decr ?? tr.description ?? tr.desc ?? "");
-                startInlineEdit(shareDescEdit, currentDesc, (val) => {
-                    const cleanVal = sanitizeMetaText(val);
-                    tr.description = cleanVal;
-                    tr.decr = cleanVal;
-                    syncExportMetaUI(tr);
-                });
-            });
-        }
+        if (shareTitleEdit) shareTitleEdit.addEventListener("click", (e) => {
+            e.stopPropagation(); const tr = state.tracks[state.activeIndex]; if (!tr) return;
+            startInlineEdit(shareTitleEdit, sanitizeMetaText(tr.title) || state.seriesTitle, (val) => { tr.title = val; syncExportMetaUI(tr); });
+        });
+        if (shareDescEdit) shareDescEdit.addEventListener("click", (e) => {
+            e.stopPropagation(); const tr = state.tracks[state.activeIndex]; if (!tr) return;
+            startInlineEdit(shareDescEdit, sanitizeMetaText(tr.decr ?? tr.description ?? tr.desc ?? ""), (val) => { const c = sanitizeMetaText(val); tr.description = c; tr.decr = c; syncExportMetaUI(tr); });
+        });
 
         openExportBtn.addEventListener("click", () => {
             if (!state.tracks.length || state.activeIndex < 0) return;
-            const tr = state.tracks[state.activeIndex];
-            syncExportCanvasRatio();
-            syncExportMetaUI(tr);
-            shareStatusText.textContent = window.location.protocol === "file:" ? "Nota: da file:// il browser può bloccare captureStream (meglio aprire da http/GitHub Pages)." : ""; downloadClipBtn.disabled = true; shareModal.classList.add("is-open"); startPreviewLoop();
+            syncExportCanvasRatio(); syncExportMetaUI(state.tracks[state.activeIndex]);
+            shareStatusText.textContent = window.location.protocol === "file:" ? "Nota: da file:// il browser può bloccare captureStream (apri da http/GitHub Pages)." : "Pronto per export 1080p HD (10 Mbps).";
+            downloadClipBtn.disabled = true; shareModal.classList.add("is-open"); startPreviewLoop();
         });
         closeShareBtn.addEventListener("click", () => { if (!isRecording) { shareModal.classList.remove("is-open"); stopPreviewLoop(); } });
 
@@ -985,37 +1044,21 @@
             if (isRecording || state.activeIndex < 0) return;
             const tr = state.tracks[state.activeIndex]; if (!tr || typeof MediaRecorder === "undefined") return;
             isRecording = true; recordClipBtn.disabled = true; downloadClipBtn.disabled = true; stopPreviewLoop();
+            audioPlayer.pause(); try { audioPlayer.currentTime = 0; } catch (_) {}
 
-            // Ferma e riavvolge il player principale per evitare sovrapposizioni
-            audioPlayer.pause();
-            try { audioPlayer.currentTime = 0; } catch (_) {}
-
-            let tempAudio = null;
-            let audioCtx = null;
-            let usedMainPlayerFallback = false;
-            let useCleanCanvas = false;
+            let tempAudio = null, audioCtx = null, usedMainPlayerFallback = false, useCleanCanvas = false;
             const cleanCanvas = document.createElement("canvas");
-            cleanCanvas.width = sharePreviewCanvas.width;
-            cleanCanvas.height = sharePreviewCanvas.height;
+            cleanCanvas.width = sharePreviewCanvas.width; cleanCanvas.height = sharePreviewCanvas.height;
 
             try {
                 let canvasStream;
-                try {
-                    canvasStream = sharePreviewCanvas.captureStream(30);
-                } catch (capErr) {
-                    useCleanCanvas = true;
-                    canvasStream = cleanCanvas.captureStream(30);
-                }
-                let combined = canvasStream;
-                let targetDuration = 15;
+                try { canvasStream = sharePreviewCanvas.captureStream(30); }
+                catch (_) { useCleanCanvas = true; canvasStream = cleanCanvas.captureStream(30); }
+                let combined = canvasStream, targetDuration = 15;
 
-                // Prova audio con WebAudio se non è file://
                 if (window.location.protocol !== "file:") {
                     try {
-                        tempAudio = new Audio();
-                        tempAudio.crossOrigin = "anonymous";
-                        tempAudio.preload = "auto";
-                        tempAudio.src = tr.url;
+                        tempAudio = new Audio(); tempAudio.crossOrigin = "anonymous"; tempAudio.preload = "auto"; tempAudio.src = tr.url;
                         await new Promise((res, rej) => {
                             const timer = setTimeout(() => rej(new Error("timeout")), 3500);
                             tempAudio.addEventListener("loadedmetadata", () => { clearTimeout(timer); res(); }, { once: true });
@@ -1029,81 +1072,55 @@
                         if (audioCtx.state === "suspended") await audioCtx.resume().catch(() => {});
                         const src = audioCtx.createMediaElementSource(tempAudio);
                         const dest = audioCtx.createMediaStreamDestination();
-                        src.connect(dest);
-                        src.connect(audioCtx.destination);
+                        src.connect(dest); src.connect(audioCtx.destination);
                         await tempAudio.play();
                         const audioTracks = dest.stream.getAudioTracks();
-                        if (audioTracks.length) {
-                            combined = new MediaStream([...canvasStream.getVideoTracks(), ...audioTracks]);
-                        }
+                        if (audioTracks.length) combined = new MediaStream([...canvasStream.getVideoTracks(), ...audioTracks]);
                     } catch (_) {
                         if (audioCtx) { try { await audioCtx.close(); } catch (_) {} audioCtx = null; }
                         if (tempAudio) { tempAudio.pause(); tempAudio.src = ""; tempAudio = null; }
-                        usedMainPlayerFallback = true;
-                        audioPlayer.src = tr.url;
-                        try { audioPlayer.currentTime = 0; } catch (_) {}
+                        usedMainPlayerFallback = true; audioPlayer.src = tr.url; try { audioPlayer.currentTime = 0; } catch (_) {}
                         await audioPlayer.play().catch(() => {});
                         const mainDur = isFinite(audioPlayer.duration) && audioPlayer.duration > 0 ? audioPlayer.duration : 15;
                         targetDuration = state.exportDuration === "full" ? mainDur : Math.min(15, mainDur);
                     }
                 } else {
-                    usedMainPlayerFallback = true;
-                    audioPlayer.src = tr.url;
-                    try { audioPlayer.currentTime = 0; } catch (_) {}
+                    usedMainPlayerFallback = true; audioPlayer.src = tr.url; try { audioPlayer.currentTime = 0; } catch (_) {}
                     await audioPlayer.play().catch(() => {});
                     const mainDur = isFinite(audioPlayer.duration) && audioPlayer.duration > 0 ? audioPlayer.duration : 15;
                     targetDuration = state.exportDuration === "full" ? mainDur : Math.min(15, mainDur);
                 }
 
                 const mimeCandidates = [
-                    "video/mp4;codecs=avc1.42E01E,mp4a.40.2",
-                    "video/mp4;codecs=h264,aac",
-                    "video/mp4",
-                    "video/webm;codecs=vp8,opus",
-                    "video/webm;codecs=vp9,opus",
-                    "video/webm"
+                    "video/mp4;codecs=avc1.42E01E,mp4a.40.2", "video/mp4;codecs=h264,aac", "video/mp4",
+                    "video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"
                 ];
                 const mime = mimeCandidates.find(t => typeof MediaRecorder.isTypeSupported === "function" && MediaRecorder.isTypeSupported(t)) || "";
+                const recOptions = { videoBitsPerSecond: 10000000, audioBitsPerSecond: 192000 };
+                if (mime) recOptions.mimeType = mime;
+
                 let rec;
-                try {
-                    rec = new MediaRecorder(combined, mime ? { mimeType: mime } : undefined);
-                } catch (_) {
-                    try {
-                        rec = new MediaRecorder(canvasStream);
-                    } catch (recErr) {
-                        useCleanCanvas = true;
-                        const fallbackStream = cleanCanvas.captureStream(30);
-                        rec = new MediaRecorder(fallbackStream);
-                    }
+                try { rec = new MediaRecorder(combined, recOptions); }
+                catch (_) {
+                    try { rec = new MediaRecorder(canvasStream, { videoBitsPerSecond: 10000000 }); }
+                    catch (_) { useCleanCanvas = true; rec = new MediaRecorder(cleanCanvas.captureStream(30), { videoBitsPerSecond: 10000000 }); }
                 }
-                const chunks = [];
-                let recorderError = null;
+                const chunks = []; let recorderError = null;
                 rec.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
                 const done = new Promise((res, rej) => {
-                    rec.onstop = () => {
-                        if (recorderError) rej(recorderError);
-                        else res();
-                    };
-                    rec.onerror = (ev) => {
-                        recorderError = (ev && ev.error) || new Error("recorder");
-                    };
+                    rec.onstop = () => recorderError ? rej(recorderError) : res();
+                    rec.onerror = (ev) => { recorderError = (ev && ev.error) || new Error("recorder"); };
                 });
-                const TIMESLICE_MS = 250;
-                rec.start(TIMESLICE_MS);
+                rec.start(250);
 
-                const ctx = sharePreviewCanvas.getContext("2d");
-                const t0 = performance.now();
+                const ctx = sharePreviewCanvas.getContext("2d"); const t0 = performance.now();
                 await new Promise(resolve => {
                     const step = (now) => {
                         const el = (now - t0) / 1000;
                         const activeEl = tempAudio || audioPlayer;
-                        if (useCleanCanvas) {
-                            const cctx = cleanCanvas.getContext("2d");
-                            drawStoryFrame(cctx, cleanCanvas.width, cleanCanvas.height, tr.title, (el * Math.PI * 2) / 1.4, Math.min(el, targetDuration), tr.description || "");
-                        } else {
-                            drawStoryFrame(ctx, sharePreviewCanvas.width, sharePreviewCanvas.height, tr.title, (el * Math.PI * 2) / 1.4, Math.min(el, targetDuration), tr.description || "");
-                        }
-                        shareStatusText.textContent = `Registrazione ${state.exportRatio}... ${Math.max(0, Math.ceil(targetDuration - el))}s`;
+                        if (useCleanCanvas) drawStoryFrame(cleanCanvas.getContext("2d"), cleanCanvas.width, cleanCanvas.height, tr.title, (el * Math.PI * 2) / 1.4, Math.min(el, targetDuration), tr.description || "");
+                        else drawStoryFrame(ctx, sharePreviewCanvas.width, sharePreviewCanvas.height, tr.title, (el * Math.PI * 2) / 1.4, Math.min(el, targetDuration), tr.description || "");
+                        shareStatusText.textContent = `Registrazione 1080p (${state.exportRatio})... ${Math.max(0, Math.ceil(targetDuration - el))}s`;
                         if (el >= targetDuration || (activeEl && activeEl.ended) || recorderError) resolve();
                         else requestAnimationFrame(step);
                     };
@@ -1112,43 +1129,24 @@
 
                 if (tempAudio) { tempAudio.pause(); tempAudio.currentTime = 0; }
                 if (usedMainPlayerFallback) { audioPlayer.pause(); audioPlayer.currentTime = 0; }
-                if (rec.state !== "inactive") {
-                    try { rec.requestData(); } catch (_) {}
-                    rec.stop();
-                }
+                if (rec.state !== "inactive") { try { rec.requestData(); } catch (_) {} rec.stop(); }
                 await done;
-
-                if (!chunks.length) {
-                    throw new Error("nessun chunk acquisito dal recorder (verifica protocollo http/localhost o codec)");
-                }
-                const totalBytes = chunks.reduce((sum, c) => sum + (c.size || 0), 0);
-                if (totalBytes <= 0) {
-                    throw new Error("chunk vuoti (0 byte)");
-                }
+                if (!chunks.length) throw new Error("nessun chunk acquisito");
 
                 const actualMime = (rec.mimeType || mime || "video/webm").split(";")[0].trim() || "video/webm";
-                const codecInfo = (rec.mimeType || mime || "").trim();
-                const isMp4 = actualMime.includes("mp4");
-                const ext = isMp4 ? "mp4" : "webm";
+                const isMp4 = actualMime.includes("mp4"), ext = isMp4 ? "mp4" : "webm";
                 const blob = new Blob(chunks, { type: actualMime });
-                if (!blob.size) throw new Error("empty blob");
                 if (exportedUrl) URL.revokeObjectURL(exportedUrl);
                 exportedUrl = URL.createObjectURL(blob);
-                exportedName = `zedjay-${tr.title.toLowerCase().replace(/[^a-z0-9]+/g, "-") || "beat"}-${state.exportRatio.replace(":", "x")}-${state.exportDuration}.${ext}`;
+                exportedName = `zedjay-1080p-${tr.title.toLowerCase().replace(/[^a-z0-9]+/g, "-") || "beat"}-${state.exportRatio.replace(":", "x")}-${state.exportDuration}.${ext}`;
                 downloadClipBtn.disabled = false;
-                const formatLabel = codecInfo ? `${ext.toUpperCase()} (${codecInfo})` : ext.toUpperCase();
-                const fallbackNotice = !isMp4 ? " — encoding MP4 non supportato dal browser" : "";
-                shareStatusText.textContent = usedMainPlayerFallback
-                    ? `Clip ${formatLabel} pronta (${chunks.length} chunk, senza audio per CORS/file://)${fallbackNotice}. Premi Download.`
-                    : `Clip ${formatLabel} pronta (${chunks.length} chunk)${fallbackNotice}. Premi Download.`;
+                shareStatusText.textContent = `Clip 1080p ${ext.toUpperCase()} pronta (${(blob.size / (1024*1024)).toFixed(1)} MB). Premi Download.`;
             } catch (err) {
                 shareStatusText.textContent = `Errore durante la registrazione (${err && err.message ? err.message : "MediaRecorder"}).`;
             } finally {
                 if (tempAudio) { tempAudio.pause(); tempAudio.src = ""; }
                 if (audioCtx) { try { await audioCtx.close(); } catch (_) {} }
-                isRecording = false;
-                recordClipBtn.disabled = false;
-                startPreviewLoop();
+                isRecording = false; recordClipBtn.disabled = false; startPreviewLoop();
             }
         });
 
@@ -1157,57 +1155,22 @@
             const desc = sanitizeMetaText(tr && (tr.decr ?? tr.description ?? tr.desc ?? ""));
             const series = sanitizeMetaText(state.seriesTitle) || "Awesome Beats";
             const slug = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, "");
-            const tags = [
-                "#zedjay",
-                "#beatmaker",
-                "#boombap",
-                "#hiphop",
-                "#typebeat",
-                "#producer",
-                "#undergroundhiphop",
-                "#beats",
-                "#rap",
-                "#latana"
-            ];
-            if (series) {
-                const st = "#" + slug(series);
-                if (st.length > 2 && !tags.includes(st)) tags.push(st);
-            }
-            if (title) {
-                const tt = "#" + slug(title);
-                if (tt.length > 2 && !tags.includes(tt)) tags.push(tt);
-            }
-            const lines = [title];
-            if (desc) lines.push(desc);
-            lines.push("");
-            lines.push(tags.join(" "));
+            const tags = ["#zedjay","#beatmaker","#boombap","#hiphop","#typebeat","#producer","#undergroundhiphop","#beats","#rap","#latana"];
+            if (series) { const st = "#" + slug(series); if (st.length > 2 && !tags.includes(st)) tags.push(st); }
+            if (title) { const tt = "#" + slug(title); if (tt.length > 2 && !tags.includes(tt)) tags.push(tt); }
+            const lines = [title]; if (desc) lines.push(desc); lines.push(""); lines.push(tags.join(" "));
             return lines.join("\n");
         }
 
-        if (copyCaptionBtn) {
-            copyCaptionBtn.addEventListener("click", async () => {
-                if (state.activeIndex < 0 || !state.tracks[state.activeIndex]) return;
-                const tr = state.tracks[state.activeIndex];
-                const text = buildExportCaption(tr);
-                try {
-                    if (navigator.clipboard && navigator.clipboard.writeText) {
-                        await navigator.clipboard.writeText(text);
-                    } else {
-                        const ta = document.createElement("textarea");
-                        ta.value = text;
-                        ta.style.position = "fixed";
-                        ta.style.opacity = "0";
-                        document.body.appendChild(ta);
-                        ta.select();
-                        document.execCommand("copy");
-                        ta.remove();
-                    }
-                    shareStatusText.textContent = "Titolo, descrizione e hashtag copiati negli appunti.";
-                } catch (_) {
-                    shareStatusText.textContent = "Impossibile copiare automaticamente.";
-                }
-            });
-        }
+        if (copyCaptionBtn) copyCaptionBtn.addEventListener("click", async () => {
+            if (state.activeIndex < 0 || !state.tracks[state.activeIndex]) return;
+            const text = buildExportCaption(state.tracks[state.activeIndex]);
+            try {
+                if (navigator.clipboard && navigator.clipboard.writeText) await navigator.clipboard.writeText(text);
+                else { const ta = document.createElement("textarea"); ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); }
+                shareStatusText.textContent = "Titolo, descrizione e hashtag copiati negli appunti.";
+            } catch (_) { shareStatusText.textContent = "Impossibile copiare automaticamente."; }
+        });
 
         downloadClipBtn.addEventListener("click", () => {
             if (!exportedUrl) return;
