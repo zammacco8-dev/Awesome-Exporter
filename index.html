@@ -239,7 +239,8 @@
         .load-status { width: 100%; text-align: center; font-size: 0.58rem; color: rgba(229,184,18,0.9); min-height: 14px; }
         input[type="file"].hidden-input { display: none; }
 
-        .share-modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.92); backdrop-filter: blur(20px); z-index: 110; display: none; align-items: center; justify-content: center; padding: 20px; }
+        /* Rimozione backdrop-filter pesante in modalità export per evitare lag del compositor */
+        .share-modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.96); z-index: 110; display: none; align-items: center; justify-content: center; padding: 20px; }
         .share-modal-backdrop.is-open { display: flex; }
         .share-modal-card { width: 100%; max-width: 520px; display: flex; flex-direction: column; align-items: center; gap: 14px; color: #fff; }
         .share-modal-top { width: 100%; display: flex; align-items: center; justify-content: space-between; font-size: 0.72rem; font-weight: 900; letter-spacing: 1.2px; color: #e5b812; }
@@ -249,7 +250,7 @@
         .share-modal-close { background: transparent; border: none; color: #fff; font-family: 'Courier New', Courier, monospace; font-size: 0.76rem; font-weight: 700; cursor: pointer; }
         .share-preview-frame { width: 240px; aspect-ratio: 9 / 16; border-radius: 10px; overflow: hidden; border: 1px solid rgba(255,255,255,0.22); background: #050505; box-shadow: 0 18px 42px rgba(0,0,0,0.9); }
         .share-preview-frame.is-landscape { width: 448px; max-width: 100%; aspect-ratio: 16 / 9; }
-        .share-preview-canvas { width: 100%; height: 100%; display: block; }
+        .share-preview-canvas { width: 100%; height: 100%; display: block; will-change: contents; }
         .share-track-info {
             width: 100%; max-width: 448px; display: flex; flex-wrap: wrap;
             align-items: center; justify-content: center; gap: 4px;
@@ -382,7 +383,7 @@
                 <div class="top-marquee-track" id="exportMarqueeTrack">ZEDJAY // AWESOME BEATS</div>
             </div>
             <div class="share-modal-top">
-                <span id="exportModalLabel">EXPORT 9:16 • 1080P • 15S</span>
+                <span id="exportModalLabel">EXPORT 9:16 • 1080P • 60FPS • 15S</span>
                 <button type="button" class="share-modal-close" id="closeShareBtn">back</button>
             </div>
             <div class="export-options-row">
@@ -403,7 +404,7 @@
                 <span id="shareSeriesSuffix"></span>
             </div>
             <div class="share-actions">
-                <button type="button" class="share-action-btn" id="recordClipBtn" title="Registra clip 1080p">
+                <button type="button" class="share-action-btn" id="recordClipBtn" title="Registra clip 1080p 60fps">
                     <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2" fill="currentColor" stroke="none"/></svg>
                 </button>
                 <button type="button" class="share-action-btn" id="copyCaptionBtn" title="Copia titolo, descrizione e hashtag">
@@ -459,6 +460,15 @@
         const coverPlaceholder = document.getElementById("coverPlaceholder");
         const dropZone = document.getElementById("dropZone");
 
+        /* Cache offscreen per rendering export ad alto framerate (60 FPS fluidi) */
+        const bgCacheCanvas = document.createElement("canvas");
+        const staticLayerCache = document.createElement("canvas");
+        let staticCacheKey = "";
+
+        function invalidateExportCache() {
+            staticCacheKey = "";
+        }
+
         async function loadAssetImage(src, onReady) {
             const isHttp = window.location.protocol === "http:" || window.location.protocol === "https:";
             if (isHttp) {
@@ -488,9 +498,9 @@
             };
             img.src = src;
         }
-        loadAssetImage(ASSETS.background, (img) => { state.bgImgObj = img; });
-        loadAssetImage(ASSETS.cassetteTexture, (img) => { state.textureImgObj = img; });
-        loadAssetImage(ASSETS.logo, (img) => { state.logoImgObj = img; });
+        loadAssetImage(ASSETS.background, (img) => { state.bgImgObj = img; invalidateExportCache(); });
+        loadAssetImage(ASSETS.cassetteTexture, (img) => { state.textureImgObj = img; invalidateExportCache(); });
+        loadAssetImage(ASSETS.logo, (img) => { state.logoImgObj = img; invalidateExportCache(); });
         loadAssetImage(ASSETS.cover, (img, objUrl) => {
             state.coverImgObj = img;
             if (objUrl) { state.coverDataUrl = objUrl; coverImgEl.src = objUrl; }
@@ -503,6 +513,7 @@
             seriesTitleEl.textContent = state.seriesTitle;
             walkmanTapeLabel.textContent = state.seriesTitle;
             walkmanDolbyLabel.textContent = state.seriesTitle.toUpperCase();
+            invalidateExportCache();
         }
 
         function startInlineEdit(containerEl, initialValue, onCommit) {
@@ -526,7 +537,7 @@
                 const num = document.createElement("span"); num.className = "track-num"; num.textContent = String(idx + 1).padStart(2, "0") + ".";
                 const titleWrap = document.createElement("span"); titleWrap.className = "track-title-wrap editable-text";
                 titleWrap.textContent = sanitizeMetaText(tr.title) || `Beat ${String(idx + 1).padStart(2, '0')}`;
-                const editHandler = (e) => { e.stopPropagation(); startInlineEdit(titleWrap, tr.title, (val) => { tr.title = val; renderTracks(); }); };
+                const editHandler = (e) => { e.stopPropagation(); startInlineEdit(titleWrap, tr.title, (val) => { tr.title = val; invalidateExportCache(); renderTracks(); }); };
                 titleWrap.addEventListener("click", (e) => { e.stopPropagation(); if (idx === state.activeIndex) editHandler(e); else selectAndPlay(idx); });
                 titleWrap.addEventListener("dblclick", editHandler);
                 row.addEventListener("click", () => selectAndPlay(idx));
@@ -667,7 +678,7 @@
 
         function selectAndPlay(idx) {
             const tr = state.tracks[idx]; if (!tr) return;
-            state.activeIndex = idx; audioPlayer.src = tr.url; audioPlayer.play().catch(() => {}); renderTracks(); updateTopMarquee(tr);
+            state.activeIndex = idx; audioPlayer.src = tr.url; audioPlayer.play().catch(() => {}); invalidateExportCache(); renderTracks(); updateTopMarquee(tr);
         }
 
         function addAudioFiles(fileList) {
@@ -752,7 +763,7 @@
                 const dataUrl = reader.result;
                 walkmanBodyEl.style.setProperty("--wm-custom-skin", `url("${dataUrl}")`);
                 walkmanBodyEl.classList.add("has-custom-skin");
-                const img = new Image(); img.crossOrigin = "anonymous"; img.onload = () => { state.textureImgObj = img; }; img.src = dataUrl;
+                const img = new Image(); img.crossOrigin = "anonymous"; img.onload = () => { state.textureImgObj = img; invalidateExportCache(); }; img.src = dataUrl;
             };
             reader.readAsDataURL(file);
         });
@@ -763,7 +774,7 @@
             reader.onload = () => {
                 const dataUrl = reader.result;
                 if (bgLayerEl) bgLayerEl.style.background = `radial-gradient(ellipse 75% 70% at 50% 46%, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0.72) 48%, rgba(0,0,0,0.98) 84%, #000 100%), url("${dataUrl}") center / cover no-repeat`;
-                const img = new Image(); img.crossOrigin = "anonymous"; img.onload = () => { state.bgImgObj = img; }; img.src = dataUrl;
+                const img = new Image(); img.crossOrigin = "anonymous"; img.onload = () => { state.bgImgObj = img; invalidateExportCache(); }; img.src = dataUrl;
             };
             reader.readAsDataURL(file);
         });
@@ -780,7 +791,7 @@
             selectAndPlay(nextIdx);
         });
 
-        /* EXPORT 1080p HD CON RILIEVI POTENZIATI */
+        /* EXPORT 1080p 60FPS CON CACHING OFFSCREEN PER MASSIMA FLUIDITÀ */
         const shareModal = document.getElementById("shareModal"), closeShareBtn = document.getElementById("closeShareBtn");
         const exportModalLabel = document.getElementById("exportModalLabel"), sharePreviewFrame = document.getElementById("sharePreviewFrame");
         const sharePreviewCanvas = document.getElementById("sharePreviewCanvas");
@@ -792,7 +803,8 @@
             sharePreviewCanvas.width = isLandscape ? 1920 : 1080;
             sharePreviewCanvas.height = isLandscape ? 1080 : 1920;
             sharePreviewFrame.classList.toggle("is-landscape", isLandscape);
-            exportModalLabel.textContent = `EXPORT ${state.exportRatio} • 1080P • ${state.exportDuration.toUpperCase()}`;
+            exportModalLabel.textContent = `EXPORT ${state.exportRatio} • 1080P • 60FPS • ${state.exportDuration.toUpperCase()}`;
+            invalidateExportCache();
         }
         document.querySelectorAll("[data-ratio]").forEach(btn => btn.addEventListener("click", () => { if (isRecording) return; state.exportRatio = btn.getAttribute("data-ratio"); document.querySelectorAll("[data-ratio]").forEach(b => b.classList.toggle("is-selected", b === btn)); syncExportCanvasRatio(); }));
         document.querySelectorAll("[data-duration]").forEach(btn => btn.addEventListener("click", () => { if (isRecording) return; state.exportDuration = btn.getAttribute("data-duration"); document.querySelectorAll("[data-duration]").forEach(b => b.classList.toggle("is-selected", b === btn)); syncExportCanvasRatio(); }));
@@ -809,40 +821,35 @@
         }
 
         function drawReel(ctx, cx, cy, r, angle) {
-            ctx.save(); ctx.translate(cx,cy);
-            // Ombra di profondità sotto la bobina
-            ctx.shadowColor = "rgba(0,0,0,0.9)"; ctx.shadowBlur = 4; ctx.shadowOffsetY = 1.5;
+            ctx.save();
+            ctx.translate(cx, cy);
             ctx.rotate(angle);
-            ctx.fillStyle="#0d0e10"; ctx.beginPath(); ctx.arc(0,0,r,0,Math.PI*2); ctx.fill();
-            ctx.shadowColor = "transparent";
-            ctx.strokeStyle="#d6dbe0"; ctx.lineWidth=4.5; ctx.setLineDash([7,5]);
-            ctx.beginPath(); ctx.arc(0,0,r-2,0,Math.PI*2); ctx.stroke(); ctx.setLineDash([]);
-            // Denti/fori bobina per maggiore dettaglio
-            const hubG = ctx.createRadialGradient(-2,-2,1,0,0,r*0.56);
-            hubG.addColorStop(0,"#ffffff"); hubG.addColorStop(0.5,"#d6dbe0"); hubG.addColorStop(1,"#9ca2a8");
-            ctx.fillStyle=hubG; ctx.beginPath(); ctx.arc(0,0,r*0.55,0,Math.PI*2); ctx.fill();
-            ctx.fillStyle="#0d0e10"; ctx.beginPath(); ctx.arc(0,0,r*0.32,0,Math.PI*2); ctx.fill();
+            ctx.fillStyle = "#0d0e10";
+            ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = "#d6dbe0"; ctx.lineWidth = 4.5; ctx.setLineDash([7, 5]);
+            ctx.beginPath(); ctx.arc(0, 0, r - 2, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+            ctx.fillStyle = "#d6dbe0";
+            ctx.beginPath(); ctx.arc(0, 0, r * 0.55, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "#0d0e10";
+            ctx.beginPath(); ctx.arc(0, 0, r * 0.32, 0, Math.PI * 2); ctx.fill();
             ctx.restore();
         }
 
-        function drawWalkmanExact(ctx, cx, cy, scale, angle, isPlaying) {
+        function drawWalkmanStatic(ctx, cx, cy, scale) {
             ctx.save();
             ctx.translate(cx,cy); ctx.scale(scale,scale); ctx.translate(-155,-226);
 
-            // Ombra di proiezione morbida sull'intera unità
+            // Ombra di proiezione morbida sull'intera unità (calcolata UNA volta nella cache)
             ctx.save();
             ctx.shadowColor = "rgba(0,0,0,0.92)";
             ctx.shadowBlur = 24;
             ctx.shadowOffsetY = 16;
-            // Archetto cuffie con riflesso metallico
             ctx.strokeStyle="#8c9298"; ctx.lineWidth=5;
             ctx.beginPath(); ctx.moveTo(10,368); ctx.lineTo(10,168); ctx.quadraticCurveTo(10,8,155,8); ctx.quadraticCurveTo(300,8,300,168); ctx.lineTo(300,368); ctx.stroke();
             ctx.restore();
-            // Highlight superiore sull'archetto
             ctx.strokeStyle="rgba(255,255,255,0.42)"; ctx.lineWidth=1.5;
             ctx.beginPath(); ctx.moveTo(11,168); ctx.quadraticCurveTo(11,10,155,10); ctx.quadraticCurveTo(299,10,299,168); ctx.stroke();
 
-            // Cavo jack e spinotto con rilievo cilindrico
             ctx.strokeStyle="#141414"; ctx.lineWidth=5.5;
             ctx.beginPath(); ctx.moveTo(102,103); ctx.quadraticCurveTo(102,28,152,28); ctx.quadraticCurveTo(202,28,202,82); ctx.stroke();
             ctx.strokeStyle="rgba(255,255,255,0.22)"; ctx.lineWidth=1;
@@ -851,7 +858,6 @@
             plugG.addColorStop(0,"#0d0d0d"); plugG.addColorStop(0.35,"#42474e"); plugG.addColorStop(0.7,"#23262a"); plugG.addColorStop(1,"#090a0c");
             ctx.fillStyle=plugG; roundRect(ctx,198,82,13,28,2); ctx.fill();
 
-            // Padiglioni con volume radiale 3D
             const drawEarpad=(x,deg)=>{
                 ctx.save(); ctx.translate(x,368); ctx.rotate((deg*Math.PI)/180);
                 ctx.shadowColor="rgba(0,0,0,0.95)"; ctx.shadowBlur=18; ctx.shadowOffsetY=10;
@@ -865,7 +871,6 @@
             };
             drawEarpad(32,-14); drawEarpad(278,14);
 
-            // Tasti laterali cromati con bevel
             const drawSideBtn=(y,h)=>{
                 ctx.save(); ctx.shadowColor="rgba(0,0,0,0.85)"; ctx.shadowBlur=6; ctx.shadowOffsetX=-2; ctx.shadowOffsetY=2;
                 const sg=ctx.createLinearGradient(42,y,54,y);
@@ -876,7 +881,6 @@
             };
             drawSideBtn(124,36); drawSideBtn(170,36); drawSideBtn(216,20); drawSideBtn(246,20);
 
-            // Corpo principale Walkman con ombreggiatura 3D profonda
             ctx.save(); ctx.translate(55,44);
             ctx.save();
             ctx.shadowColor="rgba(0,0,0,0.98)"; ctx.shadowBlur=32; ctx.shadowOffsetY=18;
@@ -891,57 +895,39 @@
                 ctx.globalAlpha=1; ctx.fillStyle="rgba(0,0,0,0.10)"; ctx.fillRect(0,0,200,345); ctx.restore();
             }
 
-            // Riflesso diagonale sul telaio metallico
             ctx.save(); roundRect(ctx,0,0,200,345,7); ctx.clip();
             const sheen=ctx.createLinearGradient(0,0,200,220);
             sheen.addColorStop(0,"rgba(255,255,255,0.14)"); sheen.addColorStop(0.35,"rgba(255,255,255,0.02)"); sheen.addColorStop(0.6,"rgba(0,0,0,0.08)"); sheen.addColorStop(1,"rgba(0,0,0,0.28)");
             ctx.fillStyle=sheen; ctx.fillRect(0,0,200,345); ctx.restore();
 
-            // Bordi bevel (luce alto-sinistra, ombra basso-destra)
             ctx.strokeStyle="#121417"; ctx.lineWidth=2.5; roundRect(ctx,0,0,200,345,7); ctx.stroke();
             ctx.strokeStyle="rgba(255,255,255,0.34)"; ctx.lineWidth=1.5;
             ctx.beginPath(); ctx.moveTo(6,1.5); ctx.lineTo(194,1.5); ctx.moveTo(1.5,6); ctx.lineTo(1.5,338); ctx.stroke();
 
-            // LED con alone luminoso
-            ctx.fillStyle=isPlaying?"#ff3b1f":"#2b1111"; ctx.beginPath(); ctx.arc(16,15,3.5,0,Math.PI*2); ctx.fill();
-            if(isPlaying){
-                ctx.save(); ctx.shadowColor="#ff3b1f"; ctx.shadowBlur=14; ctx.fillStyle="#ff3b1f";
-                ctx.beginPath(); ctx.arc(16,15,3.5,0,Math.PI*2); ctx.fill();
-                ctx.fillStyle="rgba(255,255,255,0.75)"; ctx.beginPath(); ctx.arc(15,14,1.1,0,Math.PI*2); ctx.fill();
-                ctx.restore();
-            }
+            // LED acceso con alone statico (già in cache!)
+            ctx.save(); ctx.shadowColor="#ff3b1f"; ctx.shadowBlur=14; ctx.fillStyle="#ff3b1f";
+            ctx.beginPath(); ctx.arc(16,15,3.5,0,Math.PI*2); ctx.fill();
+            ctx.fillStyle="rgba(255,255,255,0.75)"; ctx.beginPath(); ctx.arc(15,14,1.1,0,Math.PI*2); ctx.fill();
+            ctx.restore();
+
             ctx.fillStyle="#c2c7cc"; ctx.font="bold 7px 'Courier New', monospace"; ctx.textAlign="left"; ctx.fillText("HIP HOP CULTURE",25,17);
 
-            // Logo ZEDJAY al posto della scritta
             if (state.logoImgObj && state.logoImgObj.width > 0 && state.logoImgObj.height > 0) {
-                const maxW = 72;
-                const maxH = 14;
-                const ratio = state.logoImgObj.width / state.logoImgObj.height;
-                let lw = maxW;
-                let lh = lw / ratio;
-                if (lh > maxH) {
-                    lh = maxH;
-                    lw = lh * ratio;
-                }
+                const maxW = 72, maxH = 14, ratio = state.logoImgObj.width / state.logoImgObj.height;
+                let lw = maxW, lh = lw / ratio;
+                if (lh > maxH) { lh = maxH; lw = lh * ratio; }
                 ctx.save();
-                ctx.shadowColor = "rgba(0,0,0,0.95)";
-                ctx.shadowBlur = 3;
-                ctx.shadowOffsetY = 1;
+                ctx.shadowColor = "rgba(0,0,0,0.95)"; ctx.shadowBlur = 3; ctx.shadowOffsetY = 1;
                 ctx.drawImage(state.logoImgObj, 188 - lw, 15 - lh / 2, lw, lh);
                 ctx.restore();
             } else {
-                ctx.fillStyle="#e4e8ec";
-                ctx.font="900 8px 'Courier New', monospace";
-                ctx.textAlign="right";
-                ctx.fillText("ZEDJAY",188,17);
+                ctx.fillStyle="#e4e8ec"; ctx.font="900 8px 'Courier New', monospace"; ctx.textAlign="right"; ctx.fillText("ZEDJAY",188,17);
             }
 
-            // Finestra cassetta incassata con profondità
             ctx.fillStyle="#08090b"; roundRect(ctx,37,40,126,192,5); ctx.fill();
             ctx.strokeStyle="#1b1e22"; ctx.lineWidth=3.2; roundRect(ctx,37,40,126,192,5); ctx.stroke();
             ctx.strokeStyle="rgba(255,255,255,0.16)"; ctx.lineWidth=1; roundRect(ctx,35.5,38.5,129,195,6); ctx.stroke();
 
-            // Mini cassetta
             ctx.fillStyle="#16181b"; roundRect(ctx,44,48,112,176,4); ctx.fill();
             ctx.strokeStyle="#43484e"; ctx.lineWidth=1.2; roundRect(ctx,44,48,112,176,4); ctx.stroke();
             ctx.fillStyle="#ece7dc"; roundRect(ctx,58,63,84,146,3); ctx.fill();
@@ -951,16 +937,14 @@
             ctx.strokeStyle="#2b2e33"; ctx.lineWidth=1.5; roundRect(ctx,64,83,34,106,5); ctx.stroke();
             ctx.fillStyle="#1c140f"; ctx.fillRect(74,124,14,24);
             ctx.fillStyle="#4a2e1b"; ctx.fillRect(79,124,3,24);
-            drawReel(ctx,81,105,11.5,angle); drawReel(ctx,81,167,11.5,angle);
+
             ctx.save(); ctx.translate(112,136); ctx.rotate(-Math.PI/2); ctx.fillStyle="#162447"; ctx.font="700 16px 'Caveat', cursive, sans-serif"; ctx.textAlign="center"; ctx.fillText(state.seriesTitle,0,0); ctx.restore();
 
-            // Riflesso vetro sulla finestra cassetta
             ctx.save(); roundRect(ctx,38,41,124,190,4); ctx.clip();
             const glassG=ctx.createLinearGradient(38,41,162,231);
             glassG.addColorStop(0,"rgba(255,255,255,0.18)"); glassG.addColorStop(0.28,"rgba(255,255,255,0.04)"); glassG.addColorStop(0.5,"rgba(255,255,255,0.0)"); glassG.addColorStop(1,"rgba(255,255,255,0.06)");
             ctx.fillStyle=glassG; ctx.fillRect(38,41,124,190); ctx.restore();
 
-            // Badge e microfono incisi
             ctx.strokeStyle="#b8bec4"; ctx.lineWidth=1; roundRect(ctx,12,248,76,13,1); ctx.stroke();
             ctx.fillStyle="#e4e8ec"; ctx.font="bold 6.5px 'Courier New', monospace"; ctx.textAlign="left"; ctx.fillText(state.seriesTitle.toUpperCase().slice(0,14),16,257);
             ctx.fillStyle="#cfd4d9"; ctx.font="bold 6.5px 'Courier New', monospace"; ctx.textAlign="right"; ctx.fillText("MIX-MASTER/ZJ",188,257);
@@ -975,13 +959,20 @@
             ctx.restore(); ctx.restore();
         }
 
-        function drawStoryFrame(ctx, w, h, trackTitle, angle, timeSec, trackDesc = "") {
+        function ensureStaticExportCache(w, h, trackTitle, trackDesc) {
+            const key = `${w}x${h}|${state.seriesTitle}|${trackTitle}|${trackDesc}|${!!state.bgImgObj}|${!!state.textureImgObj}|${!!state.logoImgObj}`;
+            if (staticCacheKey === key && staticLayerCache.width === w && staticLayerCache.height === h) return;
+            staticCacheKey = key;
+            staticLayerCache.width = w;
+            staticLayerCache.height = h;
+            const ctx = staticLayerCache.getContext("2d");
             ctx.imageSmoothingEnabled = true;
             ctx.imageSmoothingQuality = "high";
             const isLandscape = w > h;
+
+            // 1. Sfondo + Vignettatura
             ctx.fillStyle = "#050505"; ctx.fillRect(0, 0, w, h);
             if (state.bgImgObj) drawCoverFit(ctx, state.bgImgObj, w, h);
-
             const vig = ctx.createRadialGradient(w*0.5, h*0.46, Math.min(w,h)*0.12, w*0.5, h*0.46, Math.max(w,h)*0.82);
             vig.addColorStop(0, "rgba(0, 0, 0, 0.42)");
             vig.addColorStop(0.48, "rgba(0, 0, 0, 0.72)");
@@ -989,24 +980,12 @@
             vig.addColorStop(1, "rgba(0, 0, 0, 1)");
             ctx.fillStyle = vig; ctx.fillRect(0, 0, w, h);
 
-            drawWalkmanExact(ctx, isLandscape ? w*0.30 : w*0.5, isLandscape ? h*0.5 : h*0.43, isLandscape ? 1.85 : 2.25, angle, true);
+            // 2. Walkman statico con ombre e texture già renderizzati
+            drawWalkmanStatic(ctx, isLandscape ? w*0.30 : w*0.5, isLandscape ? h*0.5 : h*0.43, isLandscape ? 1.85 : 2.25);
 
+            // 3. Testi statici (Titolo, Descrizione, Serie)
             const clean = trackTitle.length > 40 ? trackTitle.slice(0,39) + "…" : trackTitle;
             const fullDesc = (trackDesc || "").trim();
-            const marqueeText = fullDesc ? `${trackTitle.toUpperCase()}  —  ${fullDesc.toUpperCase()}  //  ` : `${trackTitle.toUpperCase()}  //  `;
-
-            ctx.save();
-            const barY = isLandscape ? 58 : 74;
-            ctx.font = isLandscape ? "bold 24px 'Courier New', monospace" : "bold 26px 'Courier New', monospace";
-            ctx.textAlign = "left";
-            const textW = Math.max(ctx.measureText(marqueeText).width, 1);
-            const offset = -((timeSec * (isLandscape ? 110 : 120)) % textW);
-            ctx.fillStyle = "#ffffff"; ctx.shadowColor = "rgba(0,0,0,0.95)"; ctx.shadowBlur = 10;
-            ctx.fillText(marqueeText, offset, barY);
-            ctx.fillText(marqueeText, offset + textW, barY);
-            if (offset + textW * 2 < w) ctx.fillText(marqueeText, offset + textW * 2, barY);
-            ctx.restore();
-
             ctx.fillStyle = "#fff"; ctx.font = "bold 46px 'Courier New', monospace";
             ctx.textAlign = isLandscape ? "left" : "center";
             ctx.fillText(clean, isLandscape ? w*0.52 : w/2, isLandscape ? h*0.35 : h*0.74);
@@ -1031,7 +1010,46 @@
             }
             ctx.fillStyle = "#e5b812"; ctx.font = "bold 28px 'Courier New', monospace";
             ctx.fillText(state.seriesTitle.toUpperCase(), isLandscape ? w*0.52 : w/2, descBottomY + (isLandscape ? 46 : 42));
+        }
 
+        function drawStoryFrame(ctx, w, h, trackTitle, angle, timeSec, trackDesc = "") {
+            const isLandscape = w > h;
+            // Blit istantaneo dello sfondo + Walkman + testi statici
+            ensureStaticExportCache(w, h, trackTitle, trackDesc);
+            ctx.drawImage(staticLayerCache, 0, 0);
+
+            // Solo le 2 bobine rotanti (trasformazione identica a drawWalkmanStatic)
+            const cx = isLandscape ? w*0.30 : w*0.5;
+            const cy = isLandscape ? h*0.5 : h*0.43;
+            const scale = isLandscape ? 1.85 : 2.25;
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.scale(scale, scale);
+            ctx.translate(-155 + 55, -226 + 44);
+            drawReel(ctx, 81, 105, 11.5, angle);
+            drawReel(ctx, 81, 167, 11.5, angle);
+            ctx.restore();
+
+            // Marquee superiore fluido senza shadowBlur costoso
+            const fullDesc = (trackDesc || "").trim();
+            const marqueeText = fullDesc ? `${trackTitle.toUpperCase()}  —  ${fullDesc.toUpperCase()}  //  ` : `${trackTitle.toUpperCase()}  //  `;
+            ctx.save();
+            const barY = isLandscape ? 58 : 74;
+            ctx.font = isLandscape ? "bold 24px 'Courier New', monospace" : "bold 26px 'Courier New', monospace";
+            ctx.textAlign = "left";
+            const textW = Math.max(ctx.measureText(marqueeText).width, 1);
+            const offset = -((timeSec * (isLandscape ? 110 : 120)) % textW);
+            ctx.fillStyle = "rgba(0,0,0,0.85)";
+            ctx.fillText(marqueeText, offset + 2, barY + 2);
+            ctx.fillText(marqueeText, offset + textW + 2, barY + 2);
+            if (offset + textW * 2 < w) ctx.fillText(marqueeText, offset + textW * 2 + 2, barY + 2);
+            ctx.fillStyle = "#ffffff";
+            ctx.fillText(marqueeText, offset, barY);
+            ctx.fillText(marqueeText, offset + textW, barY);
+            if (offset + textW * 2 < w) ctx.fillText(marqueeText, offset + textW * 2, barY);
+            ctx.restore();
+
+            // Waveform fluida
             const waveW = isLandscape ? w*0.40 : 720, waveX0 = isLandscape ? w*0.52 : (w-waveW)/2, waveY = isLandscape ? h*0.64 : h*0.90;
             const barCount = isLandscape ? 48 : 60, spacing = waveW / barCount;
             ctx.lineCap = "round"; ctx.lineWidth = 5;
@@ -1045,7 +1063,9 @@
         }
 
         function startPreviewLoop() {
-            stopPreviewLoop(); const ctx = sharePreviewCanvas.getContext("2d"); const t0 = performance.now();
+            stopPreviewLoop();
+            const ctx = sharePreviewCanvas.getContext("2d", { alpha: false });
+            const t0 = performance.now();
             const tick = (now) => {
                 if (!shareModal.classList.contains("is-open")) return;
                 const el = (now - t0) / 1000;
@@ -1072,6 +1092,7 @@
             if (shareSeriesSuffix) shareSeriesSuffix.textContent = ` • ${state.seriesTitle}`;
             const expMarquee = document.getElementById("exportMarqueeTrack");
             if (expMarquee) applyMarqueeNow(expMarquee, desc ? `${title} — ${desc}` : title, 72);
+            invalidateExportCache();
             updateTopMarquee(tr); renderTracks();
         }
 
@@ -1101,7 +1122,7 @@
         openExportBtn.addEventListener("click", () => {
             if (!state.tracks.length || state.activeIndex < 0) return;
             syncExportCanvasRatio(); syncExportMetaUI(state.tracks[state.activeIndex]);
-            shareStatusText.textContent = window.location.protocol === "file:" ? "Nota: da file:// il browser può bloccare captureStream (apri da http/GitHub Pages)." : "Pronto per export 1080p HD (10 Mbps).";
+            shareStatusText.textContent = window.location.protocol === "file:" ? "Nota: da file:// il browser può bloccare captureStream (apri da http/GitHub Pages)." : "Pronto per export 1080p 60fps fluido (12 Mbps).";
             downloadClipBtn.disabled = true; shareModal.classList.add("is-open"); startPreviewLoop();
         });
         closeShareBtn.addEventListener("click", () => { if (!isRecording) { shareModal.classList.remove("is-open"); stopPreviewLoop(); } });
@@ -1118,8 +1139,8 @@
 
             try {
                 let canvasStream;
-                try { canvasStream = sharePreviewCanvas.captureStream(30); }
-                catch (_) { useCleanCanvas = true; canvasStream = cleanCanvas.captureStream(30); }
+                try { canvasStream = sharePreviewCanvas.captureStream(60); }
+                catch (_) { useCleanCanvas = true; canvasStream = cleanCanvas.captureStream(60); }
                 let combined = canvasStream, targetDuration = 15;
 
                 if (window.location.protocol !== "file:") {
@@ -1162,14 +1183,14 @@
                     "video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"
                 ];
                 const mime = mimeCandidates.find(t => typeof MediaRecorder.isTypeSupported === "function" && MediaRecorder.isTypeSupported(t)) || "";
-                const recOptions = { videoBitsPerSecond: 10000000, audioBitsPerSecond: 192000 };
+                const recOptions = { videoBitsPerSecond: 12000000, audioBitsPerSecond: 192000 };
                 if (mime) recOptions.mimeType = mime;
 
                 let rec;
                 try { rec = new MediaRecorder(combined, recOptions); }
                 catch (_) {
-                    try { rec = new MediaRecorder(canvasStream, { videoBitsPerSecond: 10000000 }); }
-                    catch (_) { useCleanCanvas = true; rec = new MediaRecorder(cleanCanvas.captureStream(30), { videoBitsPerSecond: 10000000 }); }
+                    try { rec = new MediaRecorder(canvasStream, { videoBitsPerSecond: 12000000 }); }
+                    catch (_) { useCleanCanvas = true; rec = new MediaRecorder(cleanCanvas.captureStream(60), { videoBitsPerSecond: 12000000 }); }
                 }
                 const chunks = []; let recorderError = null;
                 rec.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
@@ -1179,14 +1200,22 @@
                 });
                 rec.start(250);
 
-                const ctx = sharePreviewCanvas.getContext("2d"); const t0 = performance.now();
+                const targetCtx = useCleanCanvas ? cleanCanvas.getContext("2d", { alpha: false }) : sharePreviewCanvas.getContext("2d", { alpha: false });
+                const targetW = useCleanCanvas ? cleanCanvas.width : sharePreviewCanvas.width;
+                const targetH = useCleanCanvas ? cleanCanvas.height : sharePreviewCanvas.height;
+                const t0 = performance.now();
+                let lastShownSec = -1;
+
                 await new Promise(resolve => {
                     const step = (now) => {
                         const el = (now - t0) / 1000;
                         const activeEl = tempAudio || audioPlayer;
-                        if (useCleanCanvas) drawStoryFrame(cleanCanvas.getContext("2d"), cleanCanvas.width, cleanCanvas.height, tr.title, (el * Math.PI * 2) / 1.4, Math.min(el, targetDuration), tr.description || "");
-                        else drawStoryFrame(ctx, sharePreviewCanvas.width, sharePreviewCanvas.height, tr.title, (el * Math.PI * 2) / 1.4, Math.min(el, targetDuration), tr.description || "");
-                        shareStatusText.textContent = `Registrazione 1080p (${state.exportRatio})... ${Math.max(0, Math.ceil(targetDuration - el))}s`;
+                        drawStoryFrame(targetCtx, targetW, targetH, tr.title, (el * Math.PI * 2) / 1.4, Math.min(el, targetDuration), tr.description || "");
+                        const rem = Math.max(0, Math.ceil(targetDuration - el));
+                        if (rem !== lastShownSec) {
+                            lastShownSec = rem;
+                            shareStatusText.textContent = `Registrazione 1080p 60fps (${state.exportRatio})... ${rem}s`;
+                        }
                         if (el >= targetDuration || (activeEl && activeEl.ended) || recorderError) resolve();
                         else requestAnimationFrame(step);
                     };
@@ -1204,9 +1233,9 @@
                 const blob = new Blob(chunks, { type: actualMime });
                 if (exportedUrl) URL.revokeObjectURL(exportedUrl);
                 exportedUrl = URL.createObjectURL(blob);
-                exportedName = `zedjay-1080p-${tr.title.toLowerCase().replace(/[^a-z0-9]+/g, "-") || "beat"}-${state.exportRatio.replace(":", "x")}-${state.exportDuration}.${ext}`;
+                exportedName = `zedjay-1080p-60fps-${tr.title.toLowerCase().replace(/[^a-z0-9]+/g, "-") || "beat"}-${state.exportRatio.replace(":", "x")}-${state.exportDuration}.${ext}`;
                 downloadClipBtn.disabled = false;
-                shareStatusText.textContent = `Clip 1080p ${ext.toUpperCase()} pronta (${(blob.size / (1024*1024)).toFixed(1)} MB). Premi Download.`;
+                shareStatusText.textContent = `Clip 1080p 60fps ${ext.toUpperCase()} pronta (${(blob.size / (1024*1024)).toFixed(1)} MB). Premi Download.`;
             } catch (err) {
                 shareStatusText.textContent = `Errore durante la registrazione (${err && err.message ? err.message : "MediaRecorder"}).`;
             } finally {
