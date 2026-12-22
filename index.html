@@ -122,6 +122,14 @@
         }
         .walkman-stage.is-playing .wm-led { background: #ff3b1f; box-shadow: 0 0 8px #ff3b1f, 0 0 16px #ff6a00, inset 0 1px 1px rgba(255,255,255,0.7); }
         .wm-brand-txt { font-size: 0.5rem; font-weight: 900; letter-spacing: 1px; color: #e4e8ec; text-shadow: 0 1px 2px rgba(0,0,0,0.95); }
+        .wm-brand-logo {
+            height: 14px;
+            width: auto;
+            max-width: 72px;
+            object-fit: contain;
+            display: block;
+            filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.95));
+        }
 
         .wm-tape-window {
             position: relative; width: 126px; height: 192px; margin: 0 auto; background: #090a0c;
@@ -242,9 +250,24 @@
         .share-preview-frame { width: 240px; aspect-ratio: 9 / 16; border-radius: 10px; overflow: hidden; border: 1px solid rgba(255,255,255,0.22); background: #050505; box-shadow: 0 18px 42px rgba(0,0,0,0.9); }
         .share-preview-frame.is-landscape { width: 448px; max-width: 100%; aspect-ratio: 16 / 9; }
         .share-preview-canvas { width: 100%; height: 100%; display: block; }
-        .share-track-info { text-align: center; font-size: 0.68rem; color: rgba(255,255,255,0.88); line-height: 1.5; }
-        .share-track-info .editable-text:hover { background: rgba(229,184,18,0.22); }
-        .share-track-info .inline-edit-input { width: auto; min-width: 140px; max-width: 100%; font-family: 'Courier New', Courier, monospace; font-size: 0.68rem; font-weight: 700; color: #fff; background: rgba(20,20,20,0.92); border: 1px solid #e5b812; border-radius: 2px; padding: 1px 6px; text-align: center; }
+        .share-track-info {
+            width: 100%; max-width: 448px; display: flex; flex-wrap: wrap;
+            align-items: center; justify-content: center; gap: 4px;
+            text-align: center; font-size: 0.68rem; color: rgba(255,255,255,0.88);
+            line-height: 1.5; word-break: break-word;
+        }
+        .share-track-info .editable-text {
+            display: inline-block; max-width: 100%; padding: 2px 6px;
+            border: 1px dashed transparent; border-radius: 3px; cursor: text;
+            transition: border-color 0.15s ease, background 0.15s ease;
+        }
+        .share-track-info .editable-text:hover { background: rgba(229,184,18,0.18); border-color: rgba(229,184,18,0.55); }
+        .share-track-info .inline-edit-input {
+            width: 100%; min-width: 120px; max-width: 100%;
+            font-family: 'Courier New', Courier, monospace; font-size: 0.68rem; font-weight: 700;
+            color: #fff; background: rgba(20,20,20,0.95); border: 1px solid #e5b812;
+            border-radius: 3px; padding: 2px 6px; text-align: center; outline: none;
+        }
         .share-actions { display: flex; align-items: center; justify-content: center; gap: 32px; }
         .share-action-btn { background: transparent; border: none; color: #fff; padding: 6px; cursor: pointer; }
         .share-action-btn:disabled { opacity: 0.3; cursor: default; }
@@ -276,7 +299,7 @@
                     <button type="button" class="wm-upload-trigger" id="uploadWalkmanBtn">walkman</button>
                     <div class="wm-top">
                         <div class="wm-led-wrap"><span class="wm-led"></span><span>HIP HOP CULTURE</span></div>
-                        <span class="wm-brand-txt">ZEDJAY</span>
+                        <img src="asset/logo.png" alt="ZEDJAY" class="wm-brand-logo">
                     </div>
                     <div class="wm-tape-window">
                         <div class="mini-cassette">
@@ -395,14 +418,19 @@
     </div>
 
     <script>
-        const ASSETS = { background: "asset/background.png", cassetteTexture: "asset/cassettetexture.png", cover: "asset/cover.png" };
+        const ASSETS = {
+            background: "asset/background.png",
+            cassetteTexture: "asset/cassettetexture.png",
+            cover: "asset/cover.png",
+            logo: "asset/logo.png"
+        };
         const REPO_BASE = "https://zammacco8-dev.github.io/Awesome-Beats/";
         const REPO_VOLS = ["audio", "audio-vol2", "audio-vol3"];
         const MAX_BEATS_PER_VOL = 30;
 
         const state = {
             seriesTitle: "Awesome Beats", tracks: [], activeIndex: -1, autoShuffle: false, catalogMeta: {},
-            coverDataUrl: ASSETS.cover, coverImgObj: null, bgImgObj: null, textureImgObj: null,
+            coverDataUrl: ASSETS.cover, coverImgObj: null, bgImgObj: null, textureImgObj: null, logoImgObj: null,
             exportRatio: "9:16", exportDuration: "15s", canvasTainted: false
         };
 
@@ -462,6 +490,7 @@
         }
         loadAssetImage(ASSETS.background, (img) => { state.bgImgObj = img; });
         loadAssetImage(ASSETS.cassetteTexture, (img) => { state.textureImgObj = img; });
+        loadAssetImage(ASSETS.logo, (img) => { state.logoImgObj = img; });
         loadAssetImage(ASSETS.cover, (img, objUrl) => {
             state.coverImgObj = img;
             if (objUrl) { state.coverDataUrl = objUrl; coverImgEl.src = objUrl; }
@@ -882,7 +911,30 @@
                 ctx.restore();
             }
             ctx.fillStyle="#c2c7cc"; ctx.font="bold 7px 'Courier New', monospace"; ctx.textAlign="left"; ctx.fillText("HIP HOP CULTURE",25,17);
-            ctx.fillStyle="#e4e8ec"; ctx.font="900 8px 'Courier New', monospace"; ctx.textAlign="right"; ctx.fillText("ZEDJAY",188,17);
+
+            // Logo ZEDJAY al posto della scritta
+            if (state.logoImgObj && state.logoImgObj.width > 0 && state.logoImgObj.height > 0) {
+                const maxW = 72;
+                const maxH = 14;
+                const ratio = state.logoImgObj.width / state.logoImgObj.height;
+                let lw = maxW;
+                let lh = lw / ratio;
+                if (lh > maxH) {
+                    lh = maxH;
+                    lw = lh * ratio;
+                }
+                ctx.save();
+                ctx.shadowColor = "rgba(0,0,0,0.95)";
+                ctx.shadowBlur = 3;
+                ctx.shadowOffsetY = 1;
+                ctx.drawImage(state.logoImgObj, 188 - lw, 15 - lh / 2, lw, lh);
+                ctx.restore();
+            } else {
+                ctx.fillStyle="#e4e8ec";
+                ctx.font="900 8px 'Courier New', monospace";
+                ctx.textAlign="right";
+                ctx.fillText("ZEDJAY",188,17);
+            }
 
             // Finestra cassetta incassata con profondità
             ctx.fillStyle="#08090b"; roundRect(ctx,37,40,126,192,5); ctx.fill();
@@ -1024,12 +1076,26 @@
         }
 
         if (shareTitleEdit) shareTitleEdit.addEventListener("click", (e) => {
-            e.stopPropagation(); const tr = state.tracks[state.activeIndex]; if (!tr) return;
-            startInlineEdit(shareTitleEdit, sanitizeMetaText(tr.title) || state.seriesTitle, (val) => { tr.title = val; syncExportMetaUI(tr); });
+            e.stopPropagation();
+            if (isRecording) return;
+            const tr = state.tracks[state.activeIndex];
+            if (!tr) return;
+            startInlineEdit(shareTitleEdit, sanitizeMetaText(tr.title) || state.seriesTitle, (val) => {
+                tr.title = sanitizeMetaText(val) || tr.title;
+                syncExportMetaUI(tr);
+            });
         });
         if (shareDescEdit) shareDescEdit.addEventListener("click", (e) => {
-            e.stopPropagation(); const tr = state.tracks[state.activeIndex]; if (!tr) return;
-            startInlineEdit(shareDescEdit, sanitizeMetaText(tr.decr ?? tr.description ?? tr.desc ?? ""), (val) => { const c = sanitizeMetaText(val); tr.description = c; tr.decr = c; syncExportMetaUI(tr); });
+            e.stopPropagation();
+            if (isRecording) return;
+            const tr = state.tracks[state.activeIndex];
+            if (!tr) return;
+            startInlineEdit(shareDescEdit, sanitizeMetaText(tr.decr ?? tr.description ?? tr.desc ?? ""), (val) => {
+                const c = sanitizeMetaText(val);
+                tr.description = c;
+                tr.decr = c;
+                syncExportMetaUI(tr);
+            });
         });
 
         openExportBtn.addEventListener("click", () => {
