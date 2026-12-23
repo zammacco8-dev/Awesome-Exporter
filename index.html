@@ -243,6 +243,9 @@
         .export-options-row { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
         .export-opt-btn { background: transparent; border: 1px solid rgba(255,255,255,0.28); color: rgba(255,255,255,0.8); font-family: 'Courier New', Courier, monospace; font-size: 0.62rem; font-weight: 700; padding: 5px 10px; border-radius: 2px; cursor: pointer; }
         .export-opt-btn.is-selected { border-color: #e5b812; color: #e5b812; background: rgba(229,184,18,0.12); }
+        .export-range-row { width: 100%; max-width: 448px; display: flex; flex-direction: column; gap: 6px; }
+        .export-range-header { display: flex; justify-content: space-between; font-size: 0.62rem; color: rgba(255,255,255,0.85); }
+        .export-range-slider { width: 100%; accent-color: #e5b812; cursor: pointer; }
         .share-modal-close { background: transparent; border: none; color: #fff; font-family: 'Courier New', Courier, monospace; font-size: 0.76rem; font-weight: 700; cursor: pointer; }
         .share-preview-frame { position: relative; width: 240px; aspect-ratio: 9 / 16; border-radius: 10px; overflow: hidden; border: 1px solid rgba(255,255,255,0.22); background: #050505; box-shadow: 0 18px 42px rgba(0,0,0,0.9); }
         .share-preview-frame.is-landscape { width: 448px; max-width: 100%; aspect-ratio: 16 / 9; }
@@ -397,6 +400,13 @@
                 <button type="button" class="export-opt-btn is-selected" data-duration="15s">15 secondi</button>
                 <button type="button" class="export-opt-btn" data-duration="full">File intero</button>
             </div>
+            <div class="export-range-row" id="exportStartRow">
+                <div class="export-range-header">
+                    <span>START BEAT</span>
+                    <span id="exportStartLabel">00:00 → 00:15</span>
+                </div>
+                <input type="range" id="exportStartRange" class="export-range-slider" min="0" max="0" step="0.5" value="0">
+            </div>
             <div class="share-preview-frame" id="sharePreviewFrame">
                 <canvas class="share-preview-canvas" id="sharePreviewCanvas" width="1080" height="1920"></canvas>
             </div>
@@ -442,7 +452,7 @@
             seriesTitle: "Awesome Beats", tracks: [], activeIndex: -1, autoShuffle: false, catalogMeta: {},
             coverDataUrl: ASSETS.cover, coverImgObj: null, bgImgObj: null, textureImgObj: null, logoImgObj: null,
             overlayImgObj: null, overlayX: 0.5, overlayY: 0.2, overlayScale: 0.65,
-            exportRatio: "9:16", exportDuration: "15s", canvasTainted: false
+            exportRatio: "9:16", exportDuration: "15s", exportStartSec: 0, activeTrackDuration: 0, canvasTainted: false
         };
 
         const walkmanUnit = document.getElementById("walkmanUnit");
@@ -807,12 +817,73 @@
         const recordClipBtn = document.getElementById("recordClipBtn"), copyCaptionBtn = document.getElementById("copyCaptionBtn"), downloadClipBtn = document.getElementById("downloadClipBtn"), shareStatusText = document.getElementById("shareStatusText");
         let previewRaf = null, isRecording = false, exportedUrl = null, exportedName = "";
 
+        const exportStartRange = document.getElementById("exportStartRange");
+        const exportStartLabel = document.getElementById("exportStartLabel");
+
+        function formatTimeSec(sec) {
+            const s = Math.max(0, Math.floor(Number(sec) || 0));
+            const m = Math.floor(s / 60);
+            const r = s % 60;
+            return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+        }
+
+        function syncExportRangeUI(durationSec) {
+            if (typeof durationSec === "number" && isFinite(durationSec) && durationSec > 0) {
+                state.activeTrackDuration = durationSec;
+            }
+            const dur = state.activeTrackDuration > 0 ? state.activeTrackDuration : 0;
+            const maxStart = state.exportDuration === "15s"
+                ? Math.max(0, dur - 15)
+                : Math.max(0, dur - 1);
+            if (state.exportStartSec > maxStart) state.exportStartSec = maxStart;
+            if (state.exportStartSec < 0) state.exportStartSec = 0;
+
+            if (exportStartRange) {
+                exportStartRange.max = String(Math.floor(maxStart * 2) / 2);
+                exportStartRange.value = String(state.exportStartSec);
+                exportStartRange.disabled = dur <= 0 || (state.exportDuration === "15s" && dur <= 15);
+            }
+            if (exportStartLabel) {
+                const startS = state.exportStartSec;
+                const endS = state.exportDuration === "15s"
+                    ? (dur > 0 ? Math.min(dur, startS + 15) : startS + 15)
+                    : (dur > 0 ? dur : startS);
+                exportStartLabel.textContent = `${formatTimeSec(startS)} → ${formatTimeSec(endS)}`;
+            }
+        }
+
+        if (exportStartRange) {
+            exportStartRange.addEventListener("input", () => {
+                if (isRecording) return;
+                state.exportStartSec = parseFloat(exportStartRange.value) || 0;
+                syncExportRangeUI();
+            });
+        }
+
+        function probeTrackDuration(url, cb) {
+            if (isFinite(audioPlayer.duration) && audioPlayer.duration > 0 && audioPlayer.src === url) {
+                cb(audioPlayer.duration);
+                return;
+            }
+            const probe = new Audio();
+            probe.preload = "metadata";
+            const done = (d) => {
+                probe.src = "";
+                if (isFinite(d) && d > 0) cb(d);
+            };
+            probe.addEventListener("loadedmetadata", () => done(probe.duration), { once: true });
+            probe.addEventListener("error", () => done(0), { once: true });
+            probe.src = url;
+            probe.load();
+        }
+
         function syncExportCanvasRatio() {
             const isLandscape = state.exportRatio === "16:9";
             sharePreviewCanvas.width = isLandscape ? 1920 : 1080;
             sharePreviewCanvas.height = isLandscape ? 1080 : 1920;
             sharePreviewFrame.classList.toggle("is-landscape", isLandscape);
             exportModalLabel.textContent = `EXPORT ${state.exportRatio} • 1080P • 60FPS • ${state.exportDuration.toUpperCase()}`;
+            syncExportRangeUI();
             invalidateExportCache();
         }
         document.querySelectorAll("[data-ratio]").forEach(btn => btn.addEventListener("click", () => { if (isRecording) return; state.exportRatio = btn.getAttribute("data-ratio"); document.querySelectorAll("[data-ratio]").forEach(b => b.classList.toggle("is-selected", b === btn)); syncExportCanvasRatio(); }));
@@ -1131,7 +1202,11 @@
 
         openExportBtn.addEventListener("click", () => {
             if (!state.tracks.length || state.activeIndex < 0) return;
-            syncExportCanvasRatio(); syncExportMetaUI(state.tracks[state.activeIndex]);
+            const tr = state.tracks[state.activeIndex];
+            state.exportStartSec = 0;
+            state.activeTrackDuration = isFinite(audioPlayer.duration) && audioPlayer.duration > 0 ? audioPlayer.duration : 0;
+            syncExportCanvasRatio(); syncExportMetaUI(tr);
+            probeTrackDuration(tr.url, (d) => syncExportRangeUI(d));
             shareStatusText.textContent = window.location.protocol === "file:" ? "Nota: da file:// il browser può bloccare captureStream (apri da http/GitHub Pages)." : "Pronto per export 1080p 60fps fluido (12 Mbps).";
             downloadClipBtn.disabled = true; shareModal.classList.add("is-open"); startPreviewLoop();
         });
@@ -1151,7 +1226,16 @@
                 let canvasStream;
                 try { canvasStream = sharePreviewCanvas.captureStream(60); }
                 catch (_) { useCleanCanvas = true; canvasStream = cleanCanvas.captureStream(60); }
-                let combined = canvasStream, targetDuration = 15;
+                const seekToStart = async (el, sec) => {
+                    if (!el || sec <= 0) return;
+                    await new Promise(resolve => {
+                        const timer = setTimeout(resolve, 1200);
+                        el.addEventListener("seeked", () => { clearTimeout(timer); resolve(); }, { once: true });
+                        try { el.currentTime = sec; } catch (_) { clearTimeout(timer); resolve(); }
+                    });
+                };
+
+                let combined = canvasStream, targetDuration = 15, startSec = 0;
 
                 if (window.location.protocol !== "file:") {
                     try {
@@ -1163,7 +1247,11 @@
                             tempAudio.load();
                         });
                         const fileDuration = isFinite(tempAudio.duration) && tempAudio.duration > 0 ? tempAudio.duration : 15;
-                        targetDuration = state.exportDuration === "full" ? fileDuration : Math.min(15, fileDuration);
+                        startSec = Math.min(state.exportStartSec, Math.max(0, fileDuration - 0.5));
+                        await seekToStart(tempAudio, startSec);
+                        targetDuration = state.exportDuration === "full"
+                            ? Math.max(1, fileDuration - startSec)
+                            : Math.min(15, Math.max(1, fileDuration - startSec));
                         const AudioCtx = window.AudioContext || window.webkitAudioContext;
                         audioCtx = new AudioCtx();
                         if (audioCtx.state === "suspended") await audioCtx.resume().catch(() => {});
@@ -1176,16 +1264,24 @@
                     } catch (_) {
                         if (audioCtx) { try { await audioCtx.close(); } catch (_) {} audioCtx = null; }
                         if (tempAudio) { tempAudio.pause(); tempAudio.src = ""; tempAudio = null; }
-                        usedMainPlayerFallback = true; audioPlayer.src = tr.url; try { audioPlayer.currentTime = 0; } catch (_) {}
+                        usedMainPlayerFallback = true; audioPlayer.src = tr.url;
+                        const mainDur = isFinite(audioPlayer.duration) && audioPlayer.duration > 0 ? audioPlayer.duration : (state.activeTrackDuration || 15);
+                        startSec = Math.min(state.exportStartSec, Math.max(0, mainDur - 0.5));
+                        await seekToStart(audioPlayer, startSec);
                         await audioPlayer.play().catch(() => {});
-                        const mainDur = isFinite(audioPlayer.duration) && audioPlayer.duration > 0 ? audioPlayer.duration : 15;
-                        targetDuration = state.exportDuration === "full" ? mainDur : Math.min(15, mainDur);
+                        targetDuration = state.exportDuration === "full"
+                            ? Math.max(1, mainDur - startSec)
+                            : Math.min(15, Math.max(1, mainDur - startSec));
                     }
                 } else {
-                    usedMainPlayerFallback = true; audioPlayer.src = tr.url; try { audioPlayer.currentTime = 0; } catch (_) {}
+                    usedMainPlayerFallback = true; audioPlayer.src = tr.url;
+                    const mainDur = isFinite(audioPlayer.duration) && audioPlayer.duration > 0 ? audioPlayer.duration : (state.activeTrackDuration || 15);
+                    startSec = Math.min(state.exportStartSec, Math.max(0, mainDur - 0.5));
+                    await seekToStart(audioPlayer, startSec);
                     await audioPlayer.play().catch(() => {});
-                    const mainDur = isFinite(audioPlayer.duration) && audioPlayer.duration > 0 ? audioPlayer.duration : 15;
-                    targetDuration = state.exportDuration === "full" ? mainDur : Math.min(15, mainDur);
+                    targetDuration = state.exportDuration === "full"
+                        ? Math.max(1, mainDur - startSec)
+                        : Math.min(15, Math.max(1, mainDur - startSec));
                 }
 
                 const mimeCandidates = [
@@ -1220,7 +1316,7 @@
                     const step = (now) => {
                         const el = (now - t0) / 1000;
                         const activeEl = tempAudio || audioPlayer;
-                        drawStoryFrame(targetCtx, targetW, targetH, tr.title, (el * Math.PI * 2) / 1.4, Math.min(el, targetDuration), tr.description || "");
+                        drawStoryFrame(targetCtx, targetW, targetH, tr.title, (el * Math.PI * 2) / 1.4, startSec + Math.min(el, targetDuration), tr.description || "");
                         const rem = Math.max(0, Math.ceil(targetDuration - el));
                         if (rem !== lastShownSec) {
                             lastShownSec = rem;
@@ -1243,7 +1339,7 @@
                 const blob = new Blob(chunks, { type: actualMime });
                 if (exportedUrl) URL.revokeObjectURL(exportedUrl);
                 exportedUrl = URL.createObjectURL(blob);
-                exportedName = `zedjay-1080p-60fps-${tr.title.toLowerCase().replace(/[^a-z0-9]+/g, "-") || "beat"}-${state.exportRatio.replace(":", "x")}-${state.exportDuration}.${ext}`;
+                exportedName = `zedjay-1080p-60fps-${tr.title.toLowerCase().replace(/[^a-z0-9]+/g, "-") || "beat"}-${state.exportRatio.replace(":", "x")}-${state.exportDuration}-start${Math.floor(startSec)}s.${ext}`;
                 downloadClipBtn.disabled = false;
                 shareStatusText.textContent = `Clip 1080p 60fps ${ext.toUpperCase()} pronta (${(blob.size / (1024*1024)).toFixed(1)} MB). Premi Download.`;
             } catch (err) {
